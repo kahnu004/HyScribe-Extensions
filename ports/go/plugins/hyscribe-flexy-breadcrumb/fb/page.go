@@ -21,13 +21,18 @@ const OptionName = "fbc_settings_options"
 const Version = "1.3.2"
 
 // RenderSettingsPage produces the admin settings page HTML, matching the
-// PHP plugin's settings_tab_menu() output.
+// PHP plugin's settings_tab_menu() output with inline styles for the admin.
 func RenderSettingsPage(hidden string, s Settings) string {
-	return `<style type="text/css">` + AdminCSS + `</style>
+	return `<style type="text/css">` + AdminCSS + `
+/* Inline icon replacements since FA font files are not available */
+.fbc-icon-general::before { content: "\2699"; font-size: 16px; margin-right: 6px; }
+.fbc-icon-typo::before { content: "A"; font-size: 14px; font-weight: bold; margin-right: 8px; }
+</style>
+<div class="wrap">
 <div class="fbc-wrap">
 <form id="fbc-options-form" method="POST" action="options.php">` + hidden + `
 <div class="loading-div">
-<div class="loading"><i class="fa fa-spin fa-spinner"></i></div>
+<div class="loading">Loading...</div>
 </div>
 <div class="fbc-container-fluid pt-wrapper-bg">
 <div class="fbc-col-lg-2 fbc-col-md-3 fbc-col-sm-4 fbc-col-xs-1" style="padding:0;">
@@ -39,27 +44,28 @@ func RenderSettingsPage(hidden string, s Settings) string {
 </div>
 <div class="main-nav">
 <ul class="sub-menu categoryitems" style="display:block">
-<li class="active"><a href="#general-settings" onClick="toggleDiv(this.hash); return false;"><i class="fa fa-cogs"></i><span>General</span></a></li>
-<li class=""><a href="#typography-settings" onClick="toggleDiv(this.hash); return false;"><i class="fa fa-text-height" aria-hidden="true"></i><span>Typography</span></a></li>
+<li class="active"><a href="#general-settings" onClick="toggleDiv(this.hash); return false;"><span class="fbc-icon-general"></span><span>General</span></a></li>
+<li class=""><a href="#typography-settings" onClick="toggleDiv(this.hash); return false;"><span class="fbc-icon-typo"></span><span>Typography</span></a></li>
 </ul>
 </div>
 </div>
 </div>
 <div class="fbc-col-lg-10 fbc-col-md-9 fbc-col-sm-8 fbc-col-xs-11" style="padding: 0;">
 <div class="save-options">
-<input type="submit" id="submit-btn" name="submit-btn" class="topbtn" value="Save Changes" />
+<input type="submit" id="submit-btn" name="submit-btn" class="button button-primary topbtn" value="Save Changes" />
 </div>
 <div class="main-content">
 <div id="general-settings">` + renderGeneralSection(s) + `</div>
 <div id="typography-settings" style="display:none;">` + renderTypographySection(s) + `</div>
 </div>
 <div class="save-options">
-<input type="submit" id="submit-btn" name="submit-btn" class="topbtn" value="Save Changes" />
+<input type="submit" id="submit-btn-bottom" name="submit-btn" class="button button-primary topbtn" value="Save Changes" />
 </div>
 <div class="clear"></div>
 </div>
 </div>
 </form>
+</div>
 </div>
 <script type="text/javascript">` + AdminJS + `</script>`
 }
@@ -73,7 +79,6 @@ func checked(condition bool) string {
 
 func renderGeneralSection(s Settings) string {
 	iconVal := s.HomeIcon
-	previewClass := IconClass(iconVal)
 
 	return `
 <div class="theme-header">
@@ -95,8 +100,7 @@ func renderGeneralSection(s Settings) string {
 <li class="field-label"><label>Home Icon</label></li>
 <li class="element-field">
 <input type="text" id="breadcrumb-home-icon" class="fbc-home-icon" name="fbc_settings_options[breadcrumb_home_icon]" placeholder="fa-home" value="` + EscAttr(iconVal) + `" />
-<span class="input-group-addon"><i class="` + EscAttr(previewClass) + `"></i></span>
-<label>Add any Font Awesome Icon</label>
+<label>Add any Font Awesome Icon class (e.g. fa-home, fa-star)</label>
 </li>
 </ul>
 <ul class="form-elements">
@@ -117,11 +121,8 @@ func renderGeneralSection(s Settings) string {
 <input type="radio" id="fbc-characters-limit" name="fbc_settings_options[breadcrumb_limit_style]" value="character"` + checked(s.LimitStyle == "character") + `/>
 <span>Characters</span>
 </label>
-<input type="text" id="breadcrumb-end-text" name="fbc_settings_options[breadcrumb_text_limit]" placeholder="25" value="` + EscAttr(itoa(s.TextLimit)) + `" maxlength="2" />
+<input type="text" id="breadcrumb-text-limit" name="fbc_settings_options[breadcrumb_text_limit]" placeholder="25" value="` + EscAttr(itoa(s.TextLimit)) + `" maxlength="2" />
 <label class="fbc-field-desc">Limit Your Title Strings</label>
-</li>
-<li class="element-field">
-
 </li>
 </ul>
 <ul class="form-elements">
@@ -169,28 +170,28 @@ func renderTypographySection(s Settings) string {
 <ul class="form-elements">
 <li class="field-label"><label>Breadcrumb Text Color</label></li>
 <li class="element-field">
-<input type="text" name="fbc_settings_options[breadcrumb_text_color]" id="breadcrumb-text-color" class="fbc-color-picker" data-alpha="true" value="` + EscAttr(s.TextColor) + `" data-default-color="#27272a" />
+<input type="text" name="fbc_settings_options[breadcrumb_text_color]" id="breadcrumb-text-color" class="fbc-color-picker" data-alpha="true" value="` + EscAttr(s.TextColor) + `" data-default-color="#27272a" placeholder="#27272a" />
 <label>Breadcrumb Text Color</label>
 </li>
 </ul>
 <ul class="form-elements">
 <li class="field-label"><label>Breadcrumb Link Color</label></li>
 <li class="element-field">
-<input type="text" name="fbc_settings_options[breadcrumb_link_color]" id="breadcrumb-link-color" class="fbc-color-picker" data-alpha="true" value="` + EscAttr(s.LinkColor) + `" data-default-color="#337ab7" />
+<input type="text" name="fbc_settings_options[breadcrumb_link_color]" id="breadcrumb-link-color" class="fbc-color-picker" data-alpha="true" value="` + EscAttr(s.LinkColor) + `" data-default-color="#337ab7" placeholder="#337ab7" />
 <label>Breadcrumb Link Color</label>
 </li>
 </ul>
 <ul class="form-elements">
 <li class="field-label"><label>Breadcrumb Separator Color</label></li>
 <li class="element-field">
-<input type="text" name="fbc_settings_options[breadcrumb_separate_color]" id="breadcrumb-separate-color" class="fbc-color-picker" data-alpha="true" value="` + EscAttr(s.SeparateColor) + `" data-default-color="#cccccc" />
+<input type="text" name="fbc_settings_options[breadcrumb_separate_color]" id="breadcrumb-separate-color" class="fbc-color-picker" data-alpha="true" value="` + EscAttr(s.SeparateColor) + `" data-default-color="#cccccc" placeholder="#cccccc" />
 <label>Breadcrumb Separator Color</label>
 </li>
 </ul>
 <ul class="form-elements">
 <li class="field-label"><label>Breadcrumb Background Color</label></li>
 <li class="element-field">
-<input type="text" name="fbc_settings_options[breadcrumb_background_color]" id="breadcrumb-background-color" class="fbc-color-picker" data-alpha="true" value="` + EscAttr(s.BackgroundColor) + `" data-default-color="#edeff0" />
+<input type="text" name="fbc_settings_options[breadcrumb_background_color]" id="breadcrumb-background-color" class="fbc-color-picker" data-alpha="true" value="` + EscAttr(s.BackgroundColor) + `" data-default-color="#edeff0" placeholder="#edeff0" />
 <label>Breadcrumb Background Color</label>
 </li>
 </ul>
