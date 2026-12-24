@@ -19,6 +19,7 @@ const (
 	cbShortcode uint32 = iota
 	cbEnqueue
 	cbInlineStyle
+	cbAdminEnqueue
 	cbPage
 	cbSanitize
 )
@@ -30,11 +31,12 @@ func init() {
 		Init:     register,
 		Activate: activate,
 		Callbacks: []hs.Callback{
-			cbShortcode:   shortcode,
-			cbEnqueue:     enqueue,
-			cbInlineStyle: inlineStyle,
-			cbPage:        page,
-			cbSanitize:    sanitize,
+			cbShortcode:    shortcode,
+			cbEnqueue:      enqueue,
+			cbInlineStyle:  inlineStyle,
+			cbAdminEnqueue: adminEnqueue,
+			cbPage:         page,
+			cbSanitize:     sanitize,
 		},
 	})
 }
@@ -44,6 +46,7 @@ func register() error {
 		func() error { return hs.AddShortcode("flexy_breadcrumb", cbShortcode) },
 		func() error { return hs.AddAction("wp_enqueue_scripts", cbEnqueue, 10, 0) },
 		func() error { return hs.AddAction("wp_enqueue_scripts", cbInlineStyle, 20, 0) },
+		func() error { return hs.AddAction("admin_enqueue_scripts", cbAdminEnqueue, 10, 0) },
 		func() error {
 			return hs.AddMenuPage(fb.PageTitle, fb.MenuTitle, fb.Capability, fb.PageSlug, cbPage, "", 100)
 		},
@@ -112,6 +115,22 @@ func enqueue([]hs.Value) (hs.Value, error) {
 	_ = hs.Enqueue(hs.Style, publicHandle+"-font-awesome", "css/font-awesome.min.css", "4.7.0", "all")
 	// JS
 	_ = hs.Enqueue(hs.Script, publicHandle, "js/flexy-breadcrumb-public.js", fb.Version, "")
+	return hs.Null(), nil
+}
+
+func adminEnqueue([]hs.Value) (hs.Value, error) {
+	// Font Awesome CSS (admin)
+	_ = hs.Enqueue(hs.Style, publicHandle+"-fontawesome", "admin/css/font-awesome.min.css", "4.7.0", "all")
+	// Font Awesome Icon Picker CSS
+	_ = hs.Enqueue(hs.Style, publicHandle+"-fontawesome-icon-picker", "admin/css/fontawesome-iconpicker.min.css", "1.2.2", "all")
+	// Admin core CSS
+	_ = hs.Enqueue(hs.Style, publicHandle+"-admin", "admin/css/flexy-breadcrumb-admin.css", fb.Version, "all")
+	// Font Awesome Icon Picker JS
+	_ = hs.Enqueue(hs.Script, publicHandle+"-fontawesome-icon-picker", "admin/js/fontawesome-iconpicker.min.js", "1.2.2", "")
+	// WP Color Picker Alpha JS
+	_ = hs.Enqueue(hs.Script, publicHandle+"-wp-color-picker-alpha", "admin/js/wp-color-picker-alpha.min.js", "1.2.2", "")
+	// Admin core JS
+	_ = hs.Enqueue(hs.Script, publicHandle+"-admin-scripts", "admin/js/flexy-breadcrumb-admin.js", fb.Version, "")
 	return hs.Null(), nil
 }
 

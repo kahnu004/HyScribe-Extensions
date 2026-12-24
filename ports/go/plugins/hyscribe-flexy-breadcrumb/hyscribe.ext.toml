@@ -20,5 +20,5 @@ plugin_uri = "https://hyscribe.com/"
 options = ["fbc_settings_options"]
 
 [hooks]
-actions = ["wp_enqueue_scripts"]
+actions = ["wp_enqueue_scripts", "admin_enqueue_scripts"]
 shortcodes = ["flexy_breadcrumb"]

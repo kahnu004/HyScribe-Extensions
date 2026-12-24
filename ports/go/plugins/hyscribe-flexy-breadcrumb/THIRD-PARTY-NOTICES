@@ -8,8 +8,22 @@ Flexy Breadcrumb 1.3.2
   Licence: GPL-3.0-or-later (flexy-breadcrumb.php: "License: GPL-3.0+")
   Files:   public/css/flexy-breadcrumb-public.css
            public/js/flexy-breadcrumb-public.js
+           admin/css/flexy-breadcrumb-admin.css
+           admin/js/flexy-breadcrumb-admin.js
 
 Font Awesome 4.7.0
   Source:  included in the Flexy Breadcrumb archive
   Licence: MIT (fonts: SIL OFL 1.1; CSS: MIT)
-  File:    public/css/font-awesome.min.css
+  Files:   public/css/font-awesome.min.css
+           admin/css/font-awesome.min.css
+
+Font Awesome Icon Picker 1.2.2
+  Source:  https://github.com/itsjavi/fontawesome-iconpicker
+  Licence: MIT
+  Files:   admin/css/fontawesome-iconpicker.min.css
+           admin/js/fontawesome-iconpicker.min.js
+
+WP Color Picker Alpha 1.2.2
+  Source:  https://github.com/23r9i0/wp-color-picker-alpha
+  Licence: GPL-2.0-or-later
+  Files:   admin/js/wp-color-picker-alpha.min.js
