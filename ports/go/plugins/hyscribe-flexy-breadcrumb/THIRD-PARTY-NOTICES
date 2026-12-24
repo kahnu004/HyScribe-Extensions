@@ -1,0 +1,15 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+This HyScribe package ships unchanged files from the Flexy Breadcrumb 1.3.2
+WordPress plugin archive. Each file's SHA-256 is in public.sha256.
+
+Flexy Breadcrumb 1.3.2
+  Source:  https://downloads.wordpress.org/plugin/flexy-breadcrumb.1.3.2.zip
+  Licence: GPL-3.0-or-later (flexy-breadcrumb.php: "License: GPL-3.0+")
+  Files:   public/css/flexy-breadcrumb-public.css
+           public/js/flexy-breadcrumb-public.js
+
+Font Awesome 4.7.0
+  Source:  included in the Flexy Breadcrumb archive
+  Licence: MIT (fonts: SIL OFL 1.1; CSS: MIT)
+  File:    public/css/font-awesome.min.css
