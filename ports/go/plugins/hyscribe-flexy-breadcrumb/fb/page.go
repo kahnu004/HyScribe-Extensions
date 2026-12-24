@@ -23,7 +23,7 @@ const Version = "1.3.2"
 // RenderSettingsPage produces the admin settings page HTML, matching the
 // PHP plugin's settings_tab_menu() output.
 func RenderSettingsPage(hidden string, s Settings) string {
-	return `
+	return `<style type="text/css">` + AdminCSS + `</style>
 <div class="fbc-wrap">
 <form id="fbc-options-form" method="POST" action="options.php">` + hidden + `
 <div class="loading-div">
@@ -60,7 +60,8 @@ func RenderSettingsPage(hidden string, s Settings) string {
 </div>
 </div>
 </form>
-</div>`
+</div>
+<script type="text/javascript">` + AdminJS + `</script>`
 }
 
 func checked(condition bool) string {
