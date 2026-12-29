@@ -29,7 +29,7 @@ func init() {
 
 func register() error {
 	steps := []func() error{
-		func() error { return hs.AddAction("admin_enqueue_scripts", cbEnqueue, 10, 0) },
+		func() error { return hs.AddAction("admin_enqueue_scripts", cbEnqueue, 10, 1) },
 		func() error { return hs.AddAction("wp_ajax_change_username", cbAjax, 10, 0) },
 	}
 	for _, step := range steps {
@@ -84,22 +84,20 @@ func (hostWp) UpdateLogin(id uint64, login string) (uint64, string, error) {
 func (hostWp) CreateNonce(action string) string { return hs.CreateNonce(action) }
 
 // enqueue is admin_enqueue_scripts(): the script on user-edit.php and
-// profile.php for users who can edit_users.
-func enqueue([]hs.Value) (hs.Value, error) {
+// profile.php for users who can edit_users. The host passes the page
+// hook suffix as the first argument.
+func enqueue(args []hs.Value) (hs.Value, error) {
 	if !hs.Can("edit_users") {
 		return hs.Null(), nil
 	}
-	// The host only calls admin_enqueue_scripts on admin pages; check
-	// the current screen to decide whether this is a user edit page.
-	if !hs.Is("is_admin") {
-		return hs.Null(), nil
+	// The first argument is the page hook suffix, which is the admin
+	// page's file name (e.g. "user-edit.php", "profile.php").
+	hook := ""
+	if len(args) > 0 && args[0].F0 == hs.KindText {
+		hook = args[0].F3
 	}
-	v, err := hs.Get("get_current_screen")
-	if err == nil {
-		base := cu.PostField(v.F3, "base")
-		if base != "profile" && base != "user-edit" {
-			return hs.Null(), nil
-		}
+	if hook != "profile.php" && hook != "user-edit.php" {
+		return hs.Null(), nil
 	}
 	if err := hs.Register(hs.Script, "change-username",
 		"assets/js/script.min.js", nil, "1.0.3", "true"); err != nil {
