@@ -356,6 +356,28 @@ func TestErrorMessage_UnknownCode(t *testing.T) {
 	}
 }
 
+func TestJSONIntField(t *testing.T) {
+	cases := []struct {
+		raw, key string
+		want     uint64
+	}{
+		{`{"ID":1,"name":"a"}`, "ID", 1},
+		{`{"ID":42}`, "ID", 42},
+		{`{"ID":0}`, "ID", 0},
+		{`{"other":1}`, "ID", 0},
+		{`{}`, "ID", 0},
+		{`{"ID":"1"}`, "ID", 0}, // quoted string, not a number
+		{`{"ID":123,"count":5}`, "count", 5},
+		{`{"ID": 99 }`, "ID", 99}, // whitespace around value
+	}
+	for _, c := range cases {
+		got := JSONIntField(c.raw, c.key)
+		if got != c.want {
+			t.Errorf("JSONIntField(%q, %q) = %d, want %d", c.raw, c.key, got, c.want)
+		}
+	}
+}
+
 type errTest string
 
 func (e errTest) Error() string { return string(e) }

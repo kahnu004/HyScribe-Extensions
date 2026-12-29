@@ -142,6 +142,28 @@ func PostField(raw, key string) string {
 	return b.String()
 }
 
+// JSONIntField reads an unquoted numeric field from a JSON object.
+// It returns 0 when the key is missing or the value is not a positive integer.
+func JSONIntField(raw, key string) uint64 {
+	needle := `"` + key + `"`
+	i := strings.Index(raw, needle)
+	if i < 0 {
+		return 0
+	}
+	rest := raw[i+len(needle):]
+	rest = strings.TrimLeft(rest, " \t\n\r")
+	if len(rest) == 0 || rest[0] != ':' {
+		return 0
+	}
+	rest = strings.TrimLeft(rest[1:], " \t\n\r")
+	var id uint64
+	for len(rest) > 0 && rest[0] >= '0' && rest[0] <= '9' {
+		id = id*10 + uint64(rest[0]-'0')
+		rest = rest[1:]
+	}
+	return id
+}
+
 // HandleAjax processes the Ajax request to change a username.
 func HandleAjax(wp Wp, postJSON string) Response {
 	newNonce := wp.CreateNonce(NonceName)

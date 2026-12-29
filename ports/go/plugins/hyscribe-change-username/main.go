@@ -57,18 +57,10 @@ func (hostWp) UserIDByLogin(login string) uint64 {
 		return 0
 	}
 	if v.F0 == hs.KindJSON {
-		idStr := cu.PostField(v.F3, "ID")
-		if idStr == "" {
-			return 0
-		}
-		var id uint64
-		for _, c := range idStr {
-			if c < '0' || c > '9' {
-				return 0
-			}
-			id = id*10 + uint64(c-'0')
-		}
-		return id
+		// The host returns {"ID":1,...} where ID is a number, not a
+		// quoted string, so PostField (which reads strings) cannot
+		// extract it. Parse the numeric value directly.
+		return cu.JSONIntField(v.F3, "ID")
 	}
 	// The host might return an int (the ID directly).
 	if v.F0 == hs.KindInt && v.F1 > 0 {
