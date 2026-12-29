@@ -188,8 +188,11 @@ func shortcode(args []hs.Value) (hs.Value, error) {
 	}
 	content = sc.ReplaceCustomFields(content, getMeta, sanitizeFields, kses)
 
-	// Process content: execute nested shortcodes via do_shortcode
-	content = hostText("do_shortcode", hs.Text(content))
+	// Process content: execute nested shortcodes via do_shortcode.
+	// Keep the original if the host refuses the call.
+	if processed, err := hs.Get("do_shortcode", hs.Text(content)); err == nil {
+		content = fromHost(processed)
+	}
 
 	return hs.Text(content), nil
 }
@@ -319,11 +322,12 @@ func actionLink(args []hs.Value) (hs.Value, error) {
 	if raw == "" || raw == "{}" {
 		return hs.JSON(`{"view":"` + link + `"}`), nil
 	}
+	// Prepend: the original uses array_unshift, so View comes first.
 	if len(raw) > 1 && raw[len(raw)-1] == '}' {
-		return hs.JSON(raw[:len(raw)-1] + `,"view":"` + link + `"}`), nil
+		return hs.JSON(`{"view":"` + link + `",` + raw[1:]), nil
 	}
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
-		return hs.JSON(raw[:len(raw)-1] + `,"` + link + `"]`), nil
+		return hs.JSON(`["` + link + `",` + raw[1:]), nil
 	}
 	return hs.JSON(`{"view":"` + link + `"}`), nil
 }

@@ -162,6 +162,10 @@ func Is(name string) bool {
 	return err == nil && ok
 }
 
+func IsErr(name string) (bool, error) {
+	return answer(context.Conditional(name, cm.ToList([]Value{})))
+}
+
 func Can(capability string) bool {
 	return auth.UserCan(capability, cm.ToList([]Value{}))
 }
