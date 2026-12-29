@@ -20,11 +20,11 @@ plugin_uri = "https://hyscribe.com/"
 [capabilities]
 options = ["sc_settings", "shortcoder_version"]
 post_types = ["shortcoder"]
-taxonomies = ["sc_tag"]
 
 [meta]
 keys = ["_sc_description", "_sc_disable_sc", "_sc_disable_admin", "_sc_editor", "_sc_allowed_devices", "_sc_execute_blocks"]
 
 [hooks]
+actions = ["load-settings_page_sc-settings"]
 filters = ["plugin_action_links_shortcoder/shortcoder.php"]
 shortcodes = ["sc"]

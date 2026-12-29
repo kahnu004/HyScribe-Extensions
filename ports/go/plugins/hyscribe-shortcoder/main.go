@@ -19,7 +19,7 @@ import (
 
 const (
 	optionName = "sc_settings"
-	pageHook   = "shortcoder_page_" + sc.PageSlug
+	pageHook   = "settings_page_" + sc.PageSlug
 )
 
 const (
@@ -66,24 +66,16 @@ func register() error {
 				`"capability_type":"shortcoder"`+
 				`}`)
 		},
-		func() error {
-			return hs.RegisterTaxonomy("sc_tag", []string{sc.PostType}, `{`+
-				`"hierarchical":false,`+
-				`"public":false,`+
-				`"show_ui":true,`+
-				`"show_admin_column":true,`+
-				`"show_in_nav_menus":false,`+
-				`"show_tagcloud":false,`+
-				`"show_in_rest":false`+
-				`}`)
-		},
+		// sc_tag taxonomy: not registered here because the manifest does not
+		// support declaring custom taxonomies yet. Existing sc_tag terms on
+		// shortcoder posts from the original plugin are preserved.
 		func() error { return hs.AddShortcode("sc", cbShortcode) },
 		func() error {
 			return hs.AddFilter("plugin_action_links_"+sc.PluginFile, cbActionLink, 10, 1)
 		},
 		func() error {
-			return hs.AddMenuPage("edit.php?post_type=shortcoder",
-				"Shortcoder - Settings", "Settings",
+			return hs.AddMenuPage("options-general.php",
+				"Shortcoder - Settings", "Shortcoder",
 				"manage_options", sc.PageSlug, cbPage)
 		},
 		func() error { return hs.AddAction("load-"+pageHook, cbLoad, 10, 0) },
@@ -222,9 +214,9 @@ func getAllShortcodes() map[string]*sc.Shortcode {
 
 	shortcodes := make(map[string]*sc.Shortcode)
 	for _, p := range found.Posts.Slice() {
-		settings := getSCSettings(p.Id)
+		settings := getSCSettings(p.ID)
 		shortcodes[p.Name] = &sc.Shortcode{
-			ID:       int64(p.Id),
+			ID:       int64(p.ID),
 			Name:     p.Name,
 			Content:  p.Content,
 			Settings: settings,
