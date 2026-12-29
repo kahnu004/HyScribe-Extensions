@@ -8,7 +8,7 @@
 //   shortcode - shortcode rendering for various attribute sets
 //   link      - plugin_row_meta filter output
 
-$wp_path = $argv[1] ?? '/Users/kahnucharanswain/Sites/wordpress';
+$wp_path = $argv[1] ?? (getenv('WP_PATH') ?: die("Usage: php golden.php <wp-path> <mode>\n"));
 $mode    = $argv[2] ?? 'activate';
 
 $_SERVER['HTTP_HOST']   = 'wordpress.test';

@@ -6,7 +6,7 @@
 # restores it after.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-wp_path="${1:-/Users/kahnucharanswain/Sites/wordpress}"
+wp_path="${1:-${WP_PATH:?set WP_PATH or pass the WordPress path as an argument}}"
 golden_dir="$here/../tests/golden"
 db_dump=$(mktemp)
 trap 'rm -f "$db_dump"' EXIT

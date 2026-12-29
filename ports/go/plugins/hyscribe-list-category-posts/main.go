@@ -341,7 +341,13 @@ func getCustomFields(postID uint64, displayKeys string) map[string][]string {
 		if len(vals) > 0 {
 			var strVals []string
 			for _, v := range vals {
-				strVals = append(strVals, fromHost(v))
+				s := fromHost(v)
+				// Sanitize custom field values as the original does
+				// with wp_kses_post.
+				if ksed := hostText("wp_kses_post", hs.Text(s)); ksed != "" {
+					s = ksed
+				}
+				strVals = append(strVals, s)
 			}
 			result[key] = strVals
 		}
@@ -446,11 +452,12 @@ func metaLinks(args []hs.Value) (hs.Value, error) {
 	if raw == "" || raw == "{}" {
 		return hs.JSON(`{"howto":"` + link + `"}`), nil
 	}
+	// Prepend: the original uses array_unshift, so links come first.
 	if len(raw) > 1 && raw[len(raw)-1] == '}' {
-		return hs.JSON(raw[:len(raw)-1] + `,"howto":"` + link + `"}`), nil
+		return hs.JSON(`{"howto":"` + link + `",` + raw[1:]), nil
 	}
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
-		return hs.JSON(raw[:len(raw)-1] + `,"` + link + `"]`), nil
+		return hs.JSON(`["` + link + `",` + raw[1:]), nil
 	}
 	return hs.JSON(`{"howto":"` + link + `"}`), nil
 }

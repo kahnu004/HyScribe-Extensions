@@ -174,6 +174,11 @@ func Is(name string) bool {
 	return err == nil && ok
 }
 
+// IsErr is like Is but returns the error if the host refuses.
+func IsErr(name string) (bool, error) {
+	return answer(context.Conditional(name, cm.ToList([]Value{})))
+}
+
 // Can is current_user_can().
 func Can(capability string) bool {
 	return auth.UserCan(capability, cm.ToList([]Value{}))
