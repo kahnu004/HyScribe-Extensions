@@ -1,0 +1,11 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+This file lists third-party works that this package contains or derives from.
+
+Shortcoder 6.7
+  Source: https://wordpress.org/plugins/shortcoder/
+  Archive: https://downloads.wordpress.org/plugin/shortcoder.6.7.zip
+  SHA-256: 11769f1da6c302670596096be58f15ab0a77bac397d9d7c0817d7bdaf1801b04
+  Author: Aakash Chakravarthy
+  Licence: GPL-2.0-or-later (readme.txt: "License: GPLv2 or later")
+  Packaged: Nothing. The port reimplements the plugin's logic as pure Go.

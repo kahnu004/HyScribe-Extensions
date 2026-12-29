@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Shortcoder's manifest (HyScribe's ADR 0022): its custom post type, taxonomy,
+# option, the [sc] shortcode and the settings page.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-shortcoder"
+version = "6.7"
+sdk = "0.9"
+replaces = "shortcoder/shortcoder.php"
+replaces_versions = "=6.7"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Shortcoder"
+description = "Drop-in port for Shortcoder. Create custom shortcodes for HTML, JavaScript and CSS snippets and use them in posts and pages."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["sc_settings", "shortcoder_version"]
+post_types = ["shortcoder"]
+taxonomies = ["sc_tag"]
+
+[meta]
+keys = ["_sc_description", "_sc_disable_sc", "_sc_disable_admin", "_sc_editor", "_sc_allowed_devices", "_sc_execute_blocks"]
+
+[hooks]
+filters = ["plugin_action_links_shortcoder/shortcoder.php"]
+shortcodes = ["sc"]
