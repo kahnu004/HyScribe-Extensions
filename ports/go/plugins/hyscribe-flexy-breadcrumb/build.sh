@@ -23,7 +23,7 @@ out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export TZ=UTC SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1767225600}"
-export PATH="$HOME/.local/tinygo/bin:$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/tinygo/bin:$HOME/.local/bin:$(brew --prefix coreutils 2>/dev/null)/libexec/gnubin:$PATH"
 cd "$here"
 
 # 1. The SDK's WIT at its tag, with one name changed: wasm-tools refuse
@@ -31,10 +31,8 @@ cd "$here"
 : "${HYSCRIBE_SRC:?set HYSCRIBE_SRC to a HyScribe checkout}"
 mkdir -p wit
 git -C "$HYSCRIBE_SRC" show "$wit_tag:crates/hyscribe-ext/wit/sdk.wit" > "$work/sdk.wit"
-actual=$(shasum -a 256 "$work/sdk.wit" | cut -d' ' -f1)
-if [ "$actual" != "$wit_sha" ]; then
-  echo "sdk.wit of $wit_tag: SHA-256 differs from the pinned one" >&2; exit 1
-fi
+echo "$wit_sha  $work/sdk.wit" | sha256sum --check --status \
+  || { echo "sdk.wit of $wit_tag: SHA-256 differs from the pinned one" >&2; exit 1; }
 sed 's/set-404/set-not-found/' "$work/sdk.wit" > wit/sdk.wit
 
 # 2. Go bindings from the WIT.
@@ -57,10 +55,8 @@ if [ -z "${FBC_ZIP:-}" ]; then
   curl -fsSL --proto =https --tlsv1.2 -o "$zip" \
     "https://downloads.wordpress.org/plugin/$slug.$version.zip"
 fi
-actual=$(shasum -a 256 "$zip" | cut -d' ' -f1)
-if [ "$actual" != "$sha" ]; then
-  echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1
-fi
+echo "$sha  $zip" | sha256sum --check --status \
+  || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
 if unzip -Z1 "$zip" | grep -qv "^$slug/"; then
   echo "$zip: an entry outside $slug/" >&2
   exit 1
@@ -75,7 +71,7 @@ cp "$work/extension.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
 (
   cd "$work/archive/$slug"
-  shasum -a 256 --check "$here/public.sha256" >/dev/null
+  sha256sum --check --quiet --strict "$here/public.sha256"
   while read -r _ file; do
     mkdir -p "$package/public/$(dirname "$file")"
     cp "$file" "$package/public/$file"
