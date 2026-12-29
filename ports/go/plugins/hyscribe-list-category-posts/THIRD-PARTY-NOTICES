@@ -1,0 +1,13 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+This file lists third-party works that this package contains or derives from.
+
+List Category Posts 0.96.0
+  Source: https://wordpress.org/plugins/list-category-posts/
+  Archive: https://downloads.wordpress.org/plugin/list-category-posts.0.96.0.zip
+  SHA-256: 3a3b96e91590b45073f5c16f37f686fb08e304d32b87780e8141c8e4491a3d69
+  Author: Fernando Briano
+  Licence: GPL-2.0-or-later (readme.txt: "License: GPLv2 or later";
+           list-category-posts.php header: "version 3 of the License, or any
+           later version"; the GPL-3.0-or-later is compatible with AGPL-3.0-or-later)
+  Packaged: Nothing. The port reimplements the plugin's logic as pure Go.
