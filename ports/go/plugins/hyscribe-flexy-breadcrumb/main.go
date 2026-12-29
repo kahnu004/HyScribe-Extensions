@@ -208,7 +208,7 @@ func itoa64(n int64) string {
 	return string(buf[i:])
 }
 
-func (h *hostWp) HomeURL() string    { return hostText("home_url") }
+func (h *hostWp) HomeURL() string              { return hostText("home_url") }
 func (h *hostWp) GetOption() map[string]string { return nil }
 
 func (h *hostWp) IsFrontPage() bool       { return hs.Is("is_front_page") }
@@ -276,11 +276,31 @@ func valueInt(v hs.Value) int64 {
 	return 0
 }
 
-func (h *hostWp) PostTitle() string        { return hostText("get_the_title") }
+func (h *hostWp) PostTitle() string {
+	id := currentPostID()
+	if id > 0 {
+		return hostText("get_the_title", hs.Int(id))
+	}
+	return hostText("get_the_title")
+}
 func (h *hostWp) PostTitleByID(id int64) string { return hostText("get_the_title", hs.Int(id)) }
-func (h *hostWp) Permalink() string        { return hostText("get_permalink") }
+func (h *hostWp) Permalink() string {
+	id := currentPostID()
+	if id > 0 {
+		return hostText("get_permalink", hs.Int(id))
+	}
+	return hostText("get_permalink")
+}
 func (h *hostWp) PermalinkByID(id int64) string { return hostText("get_permalink", hs.Int(id)) }
-func (h *hostWp) PostParent() int64        { return 0 }
+
+func currentPostID() int64 {
+	v, err := hs.Get("get_the_ID")
+	if err != nil {
+		return 0
+	}
+	return valueInt(v)
+}
+func (h *hostWp) PostParent() int64 { return 0 }
 func (h *hostWp) PostAncestors() []int64 {
 	v, err := hs.Get("get_post_ancestors")
 	if err != nil {
@@ -323,8 +343,8 @@ func (h *hostWp) Tags() []fb.Term {
 	}
 	return decodeTerms(v)
 }
-func (h *hostWp) CPTTerms() []fb.Term  { return nil }
-func (h *hostWp) CPTTags() []fb.Term   { return nil }
+func (h *hostWp) CPTTerms() []fb.Term { return nil }
+func (h *hostWp) CPTTags() []fb.Term  { return nil }
 
 func (h *hostWp) CategoryByID(id int64) *fb.Term {
 	v, err := hs.Get("get_term", hs.Int(id), hs.Text("category"))
@@ -389,12 +409,12 @@ func (h *hostWp) ArchiveTitle() string {
 	return hostText("post_type_archive_title", hs.Text(""), hs.Bool(false))
 }
 
-func (h *hostWp) DateYear() string        { return hostText("get_the_time", hs.Text("Y")) }
-func (h *hostWp) DateMonth() string       { return hostText("get_the_time", hs.Text("F")) }
-func (h *hostWp) DateMonthShort() string  { return hostText("get_the_time", hs.Text("M")) }
-func (h *hostWp) DateMonthNum() string    { return hostText("get_the_time", hs.Text("m")) }
-func (h *hostWp) DateDay() string         { return hostText("get_the_time", hs.Text("j")) }
-func (h *hostWp) DateDayPadded() string   { return hostText("get_the_time", hs.Text("d")) }
+func (h *hostWp) DateYear() string       { return hostText("get_the_time", hs.Text("Y")) }
+func (h *hostWp) DateMonth() string      { return hostText("get_the_time", hs.Text("F")) }
+func (h *hostWp) DateMonthShort() string { return hostText("get_the_time", hs.Text("M")) }
+func (h *hostWp) DateMonthNum() string   { return hostText("get_the_time", hs.Text("m")) }
+func (h *hostWp) DateDay() string        { return hostText("get_the_time", hs.Text("j")) }
+func (h *hostWp) DateDayPadded() string  { return hostText("get_the_time", hs.Text("d")) }
 
 func (h *hostWp) YearLink(year string) string {
 	return hostText("get_year_link", hs.Text(year))
