@@ -1,0 +1,32 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+Third party notices for HyScribe Change Username
+=================================================
+
+This HyScribe plugin packages the following file from the original
+Change Username 1.0.3 by Danny van Kooten (ibericode):
+
+  assets/js/script.min.js   the minified client side script
+
+Archive: https://downloads.wordpress.org/plugin/change-username.1.0.3.zip
+SHA-256: 950f9c55491f366a65adee2abf8f8d500e846c6aa20c62e8eeb3b48ab4275793
+
+Licence of the original
+-----------------------
+
+Change Username is GPL-3.0-or-later.
+
+The plugin header in change-username.php says:
+
+  License: GPL-3.0-or-later
+  License URI: http://www.gnu.org/licenses/gpl-3.0.html
+
+The readme.txt says:
+
+  License: GPL-3.0-or-later
+  License URI: http://www.gnu.org/licenses/gpl-3.0.html
+
+The licence file (license.txt) is the full text of the GNU General Public
+License version 3.
+
+The file above is redistributed under the same licence.

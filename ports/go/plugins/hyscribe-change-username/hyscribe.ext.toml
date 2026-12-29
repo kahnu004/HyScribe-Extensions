@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Change Username's manifest (HyScribe's ADR 0022): the Ajax action that
+# changes a user's sign in name, and the script on the user edit screen.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-change-username"
+version = "1.0.3"
+sdk = "0.9"
+replaces = "change-username/change-username.php"
+replaces_versions = "=1.0.3"
+compatibility = "full"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Change Username"
+description = "Drop-in port for Change Username. Lets administrators change any WordPress username from the user edit screen."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[hooks]
+actions = ["admin_enqueue_scripts", "wp_ajax_change_username"]
+
+[users]
+logins = true
+login_write = true
