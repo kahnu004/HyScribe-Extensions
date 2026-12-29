@@ -192,7 +192,7 @@ func shortcode(args []hs.Value) (hs.Value, error) {
 	posts := make([]lcp.PostData, 0, len(hostPosts))
 	for _, hp := range hostPosts {
 		pd := buildPostData(hp, &p)
-		pd.IsCurrent = int64(hp.Id) == currentPostID
+		pd.IsCurrent = int64(hp.ID) == currentPostID
 		posts = append(posts, pd)
 	}
 
@@ -221,7 +221,7 @@ func shortcode(args []hs.Value) (hs.Value, error) {
 // buildPostData populates a PostData from a host Post and the params.
 func buildPostData(hp hs.Post, p *lcp.Params) lcp.PostData {
 	pd := lcp.PostData{
-		ID:          int64(hp.Id),
+		ID:          int64(hp.ID),
 		Title:       hp.Title,
 		Content:     hp.Content,
 		Excerpt:     hp.Excerpt,
@@ -232,13 +232,13 @@ func buildPostData(hp hs.Post, p *lcp.Params) lcp.PostData {
 		PostType:    hp.PostType,
 	}
 
-	pd.Permalink = hostText("get_permalink", hs.Int(int64(hp.Id)))
+	pd.Permalink = hostText("get_permalink", hs.Int(int64(hp.ID)))
 
 	if p.Date == "yes" {
-		pd.FormattedDate = hostText("get_the_time", hs.Text(p.Dateformat), hs.Int(int64(hp.Id)))
+		pd.FormattedDate = hostText("get_the_time", hs.Text(p.Dateformat), hs.Int(int64(hp.ID)))
 	}
 	if p.DateModified == "yes" {
-		pd.FormattedModDate = hostText("get_the_modified_time", hs.Text(p.Dateformat), hs.Int(int64(hp.Id)))
+		pd.FormattedModDate = hostText("get_the_modified_time", hs.Text(p.Dateformat), hs.Int(int64(hp.ID)))
 	}
 	if p.Author == "yes" {
 		pd.AuthorName = hostText("get_the_author_meta", hs.Text("display_name"), hs.Int(int64(hp.Author)))
@@ -247,10 +247,10 @@ func buildPostData(hp hs.Post, p *lcp.Params) lcp.PostData {
 		}
 	}
 
-	pd.CommentCount = hostInt("get_comments_number", hs.Int(int64(hp.Id)))
+	pd.CommentCount = hostInt("get_comments_number", hs.Int(int64(hp.ID)))
 
 	if p.Thumbnail == "yes" {
-		thumbID := hs.ThumbnailID(hp.Id)
+		thumbID := hs.ThumbnailID(hp.ID)
 		if thumbID > 0 {
 			thumbClass := p.ThumbnailClass
 			if thumbClass == "" {
@@ -265,13 +265,13 @@ func buildPostData(hp hs.Post, p *lcp.Params) lcp.PostData {
 	}
 
 	if p.PostsTags == "yes" {
-		pd.Tags = getPostTerms(hp.Id, "post_tag")
+		pd.Tags = getPostTerms(hp.ID, "post_tag")
 	}
 	if p.PostsCats == "yes" {
-		pd.Categories = getPostTerms(hp.Id, "category")
+		pd.Categories = getPostTerms(hp.ID, "category")
 	}
 	if lcp.NotEmpty(p.CustomfieldDisplay) {
-		pd.CustomFields = getCustomFields(hp.Id, p.CustomfieldDisplay)
+		pd.CustomFields = getCustomFields(hp.ID, p.CustomfieldDisplay)
 	}
 
 	return pd

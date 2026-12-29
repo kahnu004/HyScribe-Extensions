@@ -23,7 +23,7 @@ out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export TZ=UTC SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1767225600}"
-export PATH="$HOME/.local/tinygo/bin:$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/tinygo/bin:$HOME/.local/bin:$(brew --prefix coreutils 2>/dev/null)/libexec/gnubin:$PATH"
 cd "$here"
 
 # 1. The SDK's WIT at its tag, with one name changed: wasm-tools refuse
@@ -59,11 +59,11 @@ echo "$sha  $zip" | sha256sum --check --status \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
 
 package="$work/package"
-mkdir -p "$package"
+mkdir -p "$package/public"
 cp hyscribe.ext.toml "$package/"
 cp "$work/extension.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
-cp THIRD-PARTY-NOTICES "$package/"
+cp THIRD-PARTY-NOTICES "$package/public/"
 
 # 6. A reproducible zip: every file dated SOURCE_DATE_EPOCH, in a fixed order,
 #    no folder entries and no extra attributes.

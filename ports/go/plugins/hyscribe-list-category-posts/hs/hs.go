@@ -12,8 +12,8 @@ import (
 	"go.bytecodealliance.org/cm"
 	"hyscribe-list-category-posts/internal/hyscribe/sdk/admin"
 	"hyscribe-list-category-posts/internal/hyscribe/sdk/assets"
+	"hyscribe-list-category-posts/internal/hyscribe/sdk/attachments"
 	"hyscribe-list-category-posts/internal/hyscribe/sdk/auth"
-	"hyscribe-list-category-posts/internal/hyscribe/sdk/content"
 	"hyscribe-list-category-posts/internal/hyscribe/sdk/context"
 	"hyscribe-list-category-posts/internal/hyscribe/sdk/guest"
 	"hyscribe-list-category-posts/internal/hyscribe/sdk/hooks"
@@ -232,7 +232,7 @@ func PostMeta(id uint64, key string) []Value {
 
 // ThumbnailID is get_post_thumbnail_id( $post ): 0 for none.
 func ThumbnailID(postID uint64) uint64 {
-	id, err := answer(content.ThumbnailId(postID))
+	id, err := answer(attachments.ThumbnailID(postID))
 	if err != nil {
 		return 0
 	}
@@ -241,7 +241,7 @@ func ThumbnailID(postID uint64) uint64 {
 
 // AttachmentImage is wp_get_attachment_image( $id, $size, false, $attr ).
 func AttachmentImage(id uint64, size Value, attrJSON string) string {
-	s, err := answer(content.Image(id, size, attrJSON))
+	s, err := answer(attachments.Image(id, size, attrJSON))
 	if err != nil {
 		return ""
 	}
