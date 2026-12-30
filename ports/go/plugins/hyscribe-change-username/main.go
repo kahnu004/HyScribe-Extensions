@@ -109,7 +109,11 @@ func enqueue(args []hs.Value) (hs.Value, error) {
 // user's login through the host's update-login.
 func ajax([]hs.Value) (hs.Value, error) {
 	post := hs.PostJSON()
-	r := cu.HandleAjax(hostWp{}, post)
+	// The host's get_user_by only resolves the current user. On the
+	// user-edit page the browser's referer carries the user_id of the
+	// user being edited; pass it so HandleAjax can skip the lookup.
+	hintUID := cu.ParseUint(cu.QueryParam(hs.Referer(), "user_id"))
+	r := cu.HandleAjax(hostWp{}, post, hintUID)
 	return hs.Null(), hs.SendJSON(r.JSON())
 }
 

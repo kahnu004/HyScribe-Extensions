@@ -58,7 +58,7 @@ func defaultWp() *fakeWp {
 func TestHandleAjax_Success(t *testing.T) {
 	wp := defaultWp()
 	post := `{"current_username":"admin","new_username":"newadmin","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if !r.Success {
 		t.Fatalf("expected success, got message: %s", r.Message)
 	}
@@ -70,7 +70,7 @@ func TestHandleAjax_Success(t *testing.T) {
 func TestHandleAjax_SameUsername(t *testing.T) {
 	wp := defaultWp()
 	post := `{"current_username":"admin","new_username":"admin","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if !r.Success {
 		t.Fatalf("expected success for same username")
 	}
@@ -83,7 +83,7 @@ func TestHandleAjax_NoCap(t *testing.T) {
 	wp := defaultWp()
 	wp.can = false
 	post := `{"current_username":"admin","new_username":"newadmin","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if r.Success {
 		t.Fatal("expected failure for missing capability")
 	}
@@ -95,7 +95,7 @@ func TestHandleAjax_NoCap(t *testing.T) {
 func TestHandleAjax_BadNonce(t *testing.T) {
 	wp := defaultWp()
 	post := `{"current_username":"admin","new_username":"newadmin","_ajax_nonce":"bad_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if r.Success {
 		t.Fatal("expected failure for bad nonce")
 	}
@@ -111,7 +111,7 @@ func TestHandleAjax_EmptyFields(t *testing.T) {
 		`{"current_username":"admin","new_username":"","_ajax_nonce":"valid_nonce"}`,
 		`{"_ajax_nonce":"valid_nonce"}`,
 	} {
-		r := HandleAjax(wp, post)
+		r := HandleAjax(wp, post, 0)
 		if r.Success {
 			t.Errorf("expected failure for empty fields with post=%s", post)
 		}
@@ -124,7 +124,7 @@ func TestHandleAjax_EmptyFields(t *testing.T) {
 func TestHandleAjax_UnknownUser(t *testing.T) {
 	wp := defaultWp()
 	post := `{"current_username":"nobody","new_username":"newadmin","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if r.Success {
 		t.Fatal("expected failure for unknown user")
 	}
@@ -137,7 +137,7 @@ func TestHandleAjax_ExistingLogin(t *testing.T) {
 	wp := defaultWp()
 	wp.updateErr = "existing_user_login"
 	post := `{"current_username":"admin","new_username":"editor","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if r.Success {
 		t.Fatal("expected failure for existing login")
 	}
@@ -150,7 +150,7 @@ func TestHandleAjax_InvalidUsername(t *testing.T) {
 	wp := defaultWp()
 	wp.updateErr = "invalid_username"
 	post := `{"current_username":"admin","new_username":"bad<user","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if r.Success {
 		t.Fatal("expected failure for invalid username")
 	}
@@ -163,7 +163,7 @@ func TestHandleAjax_IllegalLogin(t *testing.T) {
 	wp := defaultWp()
 	wp.updateErr = "illegal_user_login"
 	post := `{"current_username":"admin","new_username":"www","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if r.Success {
 		t.Fatal("expected failure for illegal login")
 	}
@@ -176,7 +176,7 @@ func TestHandleAjax_SDKError(t *testing.T) {
 	wp := defaultWp()
 	wp.sdkErr = errTest("denied: not allowed")
 	post := `{"current_username":"admin","new_username":"newadmin","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if r.Success {
 		t.Fatal("expected failure for SDK error")
 	}
@@ -189,7 +189,7 @@ func TestHandleAjax_XSSInUsername(t *testing.T) {
 	wp := defaultWp()
 	wp.updateErr = "existing_user_login"
 	post := `{"current_username":"admin","new_username":"<script>alert(1)</script>","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if r.Message != "&lt;script&gt;alert(1)&lt;/script&gt; is already in use." {
 		t.Errorf("XSS not escaped in message: %s", r.Message)
 	}
@@ -198,7 +198,7 @@ func TestHandleAjax_XSSInUsername(t *testing.T) {
 func TestHandleAjax_NewNonce(t *testing.T) {
 	wp := defaultWp()
 	post := `{"current_username":"admin","new_username":"newadmin","_ajax_nonce":"valid_nonce"}`
-	r := HandleAjax(wp, post)
+	r := HandleAjax(wp, post, 0)
 	if r.NewNonce != "valid_nonce" {
 		t.Errorf("expected new nonce to be returned, got: %s", r.NewNonce)
 	}
@@ -374,6 +374,70 @@ func TestJSONIntField(t *testing.T) {
 		got := JSONIntField(c.raw, c.key)
 		if got != c.want {
 			t.Errorf("JSONIntField(%q, %q) = %d, want %d", c.raw, c.key, got, c.want)
+		}
+	}
+}
+
+func TestHandleAjax_HintUserID(t *testing.T) {
+	wp := defaultWp()
+	// "other" is not in the users map, so UserIDByLogin would return 0.
+	// The hint user ID bypasses the lookup.
+	post := `{"current_username":"other","new_username":"renamed","_ajax_nonce":"valid_nonce"}`
+	r := HandleAjax(wp, post, 42)
+	if !r.Success {
+		t.Fatalf("expected success with hint user ID, got: %s", r.Message)
+	}
+	if r.Message != "Username successfully changed to renamed." {
+		t.Errorf("unexpected message: %s", r.Message)
+	}
+}
+
+func TestHandleAjax_HintZeroFallsBack(t *testing.T) {
+	wp := defaultWp()
+	post := `{"current_username":"admin","new_username":"newadmin","_ajax_nonce":"valid_nonce"}`
+	r := HandleAjax(wp, post, 0)
+	if !r.Success {
+		t.Fatalf("expected success with fallback lookup, got: %s", r.Message)
+	}
+}
+
+func TestQueryParam(t *testing.T) {
+	cases := []struct {
+		url, key, want string
+	}{
+		{"http://example.com/page?user_id=2", "user_id", "2"},
+		{"http://example.com/page?a=1&user_id=42&b=3", "user_id", "42"},
+		{"http://example.com/page?user_id=2&user_id=3", "user_id", "2"},
+		{"http://example.com/page?other=5", "user_id", ""},
+		{"http://example.com/page", "user_id", ""},
+		{"", "user_id", ""},
+		{"?user_id=7", "user_id", "7"},
+	}
+	for _, c := range cases {
+		got := QueryParam(c.url, c.key)
+		if got != c.want {
+			t.Errorf("QueryParam(%q, %q) = %q, want %q", c.url, c.key, got, c.want)
+		}
+	}
+}
+
+func TestParseUint(t *testing.T) {
+	cases := []struct {
+		in   string
+		want uint64
+	}{
+		{"0", 0},
+		{"1", 1},
+		{"42", 42},
+		{"123456789", 123456789},
+		{"", 0},
+		{"abc", 0},
+		{"12x", 0},
+	}
+	for _, c := range cases {
+		got := ParseUint(c.in)
+		if got != c.want {
+			t.Errorf("ParseUint(%q) = %d, want %d", c.in, got, c.want)
 		}
 	}
 }

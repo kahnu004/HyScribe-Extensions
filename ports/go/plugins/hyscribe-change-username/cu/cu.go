@@ -164,8 +164,52 @@ func JSONIntField(raw, key string) uint64 {
 	return id
 }
 
+// QueryParam reads the first value of a key from a URL query string.
+// It accepts a full URL or just the query part.
+func QueryParam(url, key string) string {
+	// Find the query string after '?'.
+	if i := strings.IndexByte(url, '?'); i >= 0 {
+		url = url[i+1:]
+	} else {
+		return ""
+	}
+	needle := key + "="
+	for url != "" {
+		// Find the next parameter.
+		param := url
+		if i := strings.IndexByte(url, '&'); i >= 0 {
+			param = url[:i]
+			url = url[i+1:]
+		} else {
+			url = ""
+		}
+		if strings.HasPrefix(param, needle) {
+			return param[len(needle):]
+		}
+	}
+	return ""
+}
+
+// ParseUint parses a decimal string into a uint64, returning 0 on failure.
+func ParseUint(s string) uint64 {
+	if s == "" {
+		return 0
+	}
+	var n uint64
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return 0
+		}
+		n = n*10 + uint64(s[i]-'0')
+	}
+	return n
+}
+
 // HandleAjax processes the Ajax request to change a username.
-func HandleAjax(wp Wp, postJSON string) Response {
+// hintUserID, when positive, is used instead of looking up the old username;
+// the host's get_user_by only resolves the current user, so the caller
+// passes the user_id from the HTTP referer on the user-edit page.
+func HandleAjax(wp Wp, postJSON string, hintUserID uint64) Response {
 	newNonce := wp.CreateNonce(NonceName)
 
 	// Check capability.
@@ -195,8 +239,13 @@ func HandleAjax(wp Wp, postJSON string) Response {
 		}
 	}
 
-	// Look up the old username to get the user ID.
-	userID := wp.UserIDByLogin(oldUsername)
+	// Get the user ID: prefer the hint (from the referer's user_id on the
+	// user-edit page), fall back to a login lookup (works for the current
+	// user on the profile page).
+	userID := hintUserID
+	if userID == 0 {
+		userID = wp.UserIDByLogin(oldUsername)
+	}
 	if userID == 0 {
 		return Response{
 			Message:  "Invalid request.",

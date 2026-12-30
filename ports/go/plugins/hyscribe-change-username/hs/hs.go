@@ -141,6 +141,18 @@ func PostJSON() string {
 	return raw
 }
 
+// Referer is $_SERVER['HTTP_REFERER'], empty when absent.
+func Referer() string {
+	r := superglobals.Server("HTTP_REFERER")
+	if e := r.Err(); e != nil {
+		return ""
+	}
+	if val := r.OK().Some(); val != nil {
+		return string(val.Slice())
+	}
+	return ""
+}
+
 // Register is wp_register_script() or wp_register_style().
 func Register(kind assets.AssetKind, handle, src string, deps []string, version, placement string) error {
 	return check(assets.Register(assets.Asset{Kind: kind, Handle: handle, Src: src, Deps: cm.ToList(deps),
