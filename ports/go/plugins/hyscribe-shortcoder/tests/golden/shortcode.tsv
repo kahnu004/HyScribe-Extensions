@@ -1,0 +1,4 @@
+basic	html	"<p>Hello test-golden!<\/p>"
+with_param	html	"<p>Hello test-golden!<\/p>"
+missing_name	html	"<!-- Shortcode is missing \"name\" attribute -->"
+nonexistent	html	"<!-- Shortcode [does-not-exist] does not exist -->"

@@ -47,6 +47,9 @@ or supported by Aakash Chakravarthy.
 
 - **Activation**: Sets the `shortcoder_version` option.
 
+- **Fuzz targets**: `FuzzReplaceCustomParams`, `FuzzReplaceCustomFields`,
+  `FuzzParseSettings`, `FuzzParseJSONObject`, `FuzzEscHTML`.
+
 ### Not yet ported
 
 - **Admin post editor UI**: The edit screen with code/text/visual editors, the

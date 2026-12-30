@@ -23,8 +23,18 @@ func TestGoldenActivate(t *testing.T) {
 			t.Errorf("%s: unexpected kind %q", name, kind)
 			continue
 		}
-		if data == "" {
-			t.Errorf("%s: empty golden data", name)
+		switch name {
+		case "version":
+			// The original stores shortcoder_version on activation but its
+			// value is empty (set lazily on the first admin page load).
+			// An empty string is the correct PHP behavior.
+			t.Logf("%s: %q", name, data)
+		case "settings":
+			if data == "" {
+				t.Errorf("%s: empty golden data", name)
+			}
+		default:
+			t.Errorf("%s: unexpected activate row", name)
 		}
 		count++
 	}

@@ -310,7 +310,7 @@ func getMetadata() map[string]string {
 	postID := hostInt("get_the_ID")
 	if postID > 0 {
 		m["post_id"] = sc.Itoa64(postID)
-		m["title"] = hostText("get_the_title", hs.Int(postID))
+		m["title"] = hostText("get_post_field", hs.Text("post_title"), hs.Int(postID))
 		m["url"] = hostText("get_permalink", hs.Int(postID))
 		m["short_url"] = hostText("wp_get_shortlink", hs.Int(postID))
 		if m["short_url"] == "" {
