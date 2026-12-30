@@ -48,8 +48,8 @@ func EscHTML(s string) string {
 	return b.String()
 }
 
-// escJSON escapes a string for embedding in a JSON string literal.
-func escJSON(s string) string {
+// EscJSON escapes a string for embedding in a JSON string literal.
+func EscJSON(s string) string {
 	var b strings.Builder
 	for _, c := range s {
 		switch c {
@@ -89,7 +89,7 @@ func (r Response) JSON() string {
 	if r.Success {
 		success = "true"
 	}
-	return `{"success":` + success + `,"message":"` + escJSON(r.Message) + `","new_nonce":"` + escJSON(r.NewNonce) + `"}`
+	return `{"success":` + success + `,"message":"` + EscJSON(r.Message) + `","new_nonce":"` + EscJSON(r.NewNonce) + `"}`
 }
 
 // PostField reads a string field from a simple JSON object.

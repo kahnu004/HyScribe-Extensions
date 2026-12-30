@@ -24,10 +24,8 @@ import (
 // Value is a PHP value as it crosses the boundary.
 type Value = types.Value
 
-func Null() Value           { return Value{F0: types.ValueKindNull} }
-func Int(n int64) Value     { return Value{F0: types.ValueKindInt, F1: n} }
-func Text(s string) Value   { return Value{F0: types.ValueKindText, F3: s} }
-func JSON(raw string) Value { return Value{F0: types.ValueKindJSON, F3: raw} }
+func Null() Value         { return Value{F0: types.ValueKindNull} }
+func Text(s string) Value { return Value{F0: types.ValueKindText, F3: s} }
 
 // Kinds of a Value.
 const (
@@ -124,12 +122,6 @@ func Get(name string, args ...Value) (Value, error) {
 	return answer(context.Get(name, cm.ToList(args)))
 }
 
-// Is answers a conditional tag, false where the host does not.
-func Is(name string, args ...Value) bool {
-	ok, err := answer(context.Conditional(name, cm.ToList(args)))
-	return err == nil && ok
-}
-
 // Can is current_user_can().
 func Can(capability string) bool {
 	return auth.UserCan(capability, cm.ToList([]Value{}))
@@ -165,11 +157,8 @@ func Enqueue(kind assets.AssetKind, handle string) error { return check(assets.E
 // Localize is wp_localize_script(), l10n a JSON object.
 func Localize(handle, name, l10n string) error { return check(assets.Localize(handle, name, l10n)) }
 
-// Script and Style are the asset kinds.
-const (
-	Script = assets.AssetKindScript
-	Style  = assets.AssetKindStyle
-)
+// Script is the asset kind for scripts.
+const Script = assets.AssetKindScript
 
 // CreateNonce is wp_create_nonce( $action ).
 func CreateNonce(action string) string { return auth.CreateNonce(action) }

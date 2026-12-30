@@ -342,9 +342,9 @@ func TestEscJSON(t *testing.T) {
 		{"\x01\x1f", `\u0001\u001f`},
 	}
 	for _, c := range cases {
-		got := escJSON(c.in)
+		got := EscJSON(c.in)
 		if got != c.want {
-			t.Errorf("escJSON(%q) = %q, want %q", c.in, got, c.want)
+			t.Errorf("EscJSON(%q) = %q, want %q", c.in, got, c.want)
 		}
 	}
 }

@@ -100,7 +100,7 @@ func enqueue(args []hs.Value) (hs.Value, error) {
 	}
 	adminURL, _ := hs.Get("admin_url", hs.Text("admin-ajax.php"))
 	nonce := hs.CreateNonce(cu.NonceName)
-	l10n := `{"nonce":"` + nonce + `","ajaxurl":"` + fromHostText(adminURL) + `"}`
+	l10n := `{"nonce":"` + nonce + `","ajaxurl":"` + cu.EscJSON(fromHostText(adminURL)) + `"}`
 	_ = hs.Localize("change-username", "change_username", l10n)
 	return hs.Null(), nil
 }
@@ -124,6 +124,27 @@ func fromHostText(v hs.Value) string {
 		return v.F3
 	case hs.KindJSON:
 		return v.F3
+	case hs.KindInt:
+		return uitoa(uint64(v.F1))
+	case hs.KindBool:
+		if v.F1 != 0 {
+			return "1"
+		}
+		return ""
 	}
 	return ""
+}
+
+func uitoa(n uint64) string {
+	if n == 0 {
+		return "0"
+	}
+	var buf [20]byte
+	i := len(buf)
+	for n > 0 {
+		i--
+		buf[i] = byte('0' + n%10)
+		n /= 10
+	}
+	return string(buf[i:])
 }
