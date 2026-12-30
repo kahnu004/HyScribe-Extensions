@@ -131,6 +131,8 @@ func fromHostText(v hs.Value) string {
 			return "1"
 		}
 		return ""
+	case hs.KindFloat:
+		return uitoa(uint64(v.F2))
 	}
 	return ""
 }

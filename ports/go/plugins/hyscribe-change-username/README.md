@@ -35,6 +35,8 @@ sponsored or supported by Danny van Kooten or ibericode.
 - **Client side script**: the original's `assets/js/script.min.js` is
   shipped unchanged.
 - **Nonce protection**: every Ajax request carries and verifies a nonce.
+- **Fuzz targets**: `FuzzPostField`, `FuzzEscHTML`, `FuzzResponseJSON`,
+  `FuzzJSONIntField`, `FuzzQueryParam`, `FuzzParseUint`.
 
 The host's `update-login` replaces the original's three raw SQL queries and
 all its validation logic with a single call that does the same work and
