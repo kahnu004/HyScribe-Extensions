@@ -21,5 +21,6 @@ plugin_uri = "https://hyscribe.com/"
 actions = ["admin_enqueue_scripts", "wp_ajax_change_username"]
 
 [users]
+profiles = true
 logins = true
 login_write = true
