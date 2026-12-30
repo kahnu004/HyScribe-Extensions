@@ -23,4 +23,5 @@ actions = ["admin_enqueue_scripts", "wp_ajax_change_username"]
 [users]
 profiles = true
 logins = true
+queries = true
 login_write = true
