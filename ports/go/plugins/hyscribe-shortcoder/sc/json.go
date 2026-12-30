@@ -153,20 +153,3 @@ func jsonString(s string) string {
 	b.WriteByte('"')
 	return b.String()
 }
-
-func jsonEsc(s string) string {
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		switch s[i] {
-		case '"':
-			b.WriteString(`\"`)
-		case '\\':
-			b.WriteString(`\\`)
-		case '\n':
-			b.WriteString(`\n`)
-		default:
-			b.WriteByte(s[i])
-		}
-	}
-	return b.String()
-}

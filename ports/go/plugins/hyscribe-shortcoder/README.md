@@ -32,8 +32,10 @@ or supported by Aakash Chakravarthy.
   (`$$custom_field:name:default$$`), then passes the result through the host's
   `do_shortcode` for nested shortcode execution.
 
-- **Custom post type**: Registers `shortcoder` post type with `sc_tag` taxonomy,
-  keeping the original's data format so existing shortcoder posts work.
+- **Custom post type**: Registers `shortcoder` post type, keeping the
+  original's data format so existing shortcoder posts work. The `sc_tag`
+  taxonomy is not registered as the manifest does not support declaring
+  custom taxonomies yet.
 
 - **Settings page**: Under Shortcoder > Settings, with six options (default editor,
   default content, list content, sanitize custom parameters, sanitize custom fields,

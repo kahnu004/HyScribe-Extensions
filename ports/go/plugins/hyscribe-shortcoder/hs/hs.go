@@ -131,10 +131,6 @@ func AddShortcode(tag string, cb uint32) error { return check(shortcodes.Add(tag
 
 func RegisterPostType(name, args string) error { return check(content.RegisterPostType(name, args)) }
 
-func RegisterTaxonomy(name string, objectTypes []string, args string) error {
-	return check(content.RegisterTaxonomy(name, cm.ToList(objectTypes), args))
-}
-
 func GetOption(name string) (v Value, ok bool, err error) {
 	r := options.Get(name)
 	if e := r.Err(); e != nil {
@@ -157,29 +153,12 @@ func Get(name string, args ...Value) (Value, error) {
 	return answer(context.Get(name, cm.ToList(args)))
 }
 
-func Is(name string) bool {
-	ok, err := answer(context.Conditional(name, cm.ToList([]Value{})))
-	return err == nil && ok
-}
-
 func IsErr(name string) (bool, error) {
 	return answer(context.Conditional(name, cm.ToList([]Value{})))
 }
 
 func Can(capability string) bool {
 	return auth.UserCan(capability, cm.ToList([]Value{}))
-}
-
-func Server(name string) (string, error) {
-	r := superglobals.Server(name)
-	if e := r.Err(); e != nil {
-		return "", Why(*e)
-	}
-	o := r.OK()
-	if some := o.Some(); some != nil {
-		return string(some.Slice()), nil
-	}
-	return "", nil
 }
 
 func PostJSON() string {

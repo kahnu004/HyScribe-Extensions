@@ -104,6 +104,13 @@ func fromHost(v hs.Value) string {
 		return v.F3
 	case hs.KindInt:
 		return sc.Itoa64(v.F1)
+	case hs.KindBool:
+		if v.F1 != 0 {
+			return "1"
+		}
+		return ""
+	case hs.KindFloat:
+		return sc.Itoa64(int64(v.F2))
 	}
 	return ""
 }
@@ -153,8 +160,12 @@ func shortcode(args []hs.Value) (hs.Value, error) {
 		return hs.Text(errMsg), nil
 	}
 
-	// Check display conditions
-	isMobile := hs.Is("wp_is_mobile")
+	// Check display conditions. Use IsErr so a host failure shows content
+	// rather than silently hiding a mobile_only or desktop_only shortcode.
+	isMobile, mobileErr := hs.IsErr("wp_is_mobile")
+	if mobileErr != nil {
+		isMobile = false
+	}
 	isAdmin := hs.Can("manage_options")
 
 	if !sc.CanDisplay(&found.Settings, isMobile, isAdmin) {
@@ -166,7 +177,13 @@ func shortcode(args []hs.Value) (hs.Value, error) {
 
 	// Replace custom parameters (%%param:default%%)
 	sanitizeParams := settings.SanitizeCustomParams == "yes"
-	kses := func(s string) string { return hostText("wp_kses_post", hs.Text(s)) }
+	kses := func(s string) string {
+		v, err := hs.Get("wp_kses_post", hs.Text(s))
+		if err != nil {
+			return s // keep original on host failure, never drop content
+		}
+		return fromHost(v)
+	}
 	content = sc.ReplaceCustomParams(content, atts, sanitizeParams, kses)
 
 	// Replace WordPress parameters ($$url$$, $$title$$, etc.)
@@ -380,8 +397,18 @@ func jsonEsc(s string) string {
 			out = append(out, '\\', '\\')
 		case '\n':
 			out = append(out, '\\', 'n')
+		case '\r':
+			out = append(out, '\\', 'r')
+		case '\t':
+			out = append(out, '\\', 't')
 		default:
-			out = append(out, s[i])
+			if s[i] < 0x20 {
+				out = append(out, '\\', 'u', '0', '0',
+					"0123456789abcdef"[s[i]>>4],
+					"0123456789abcdef"[s[i]&0xf])
+			} else {
+				out = append(out, s[i])
+			}
 		}
 	}
 	return string(out)
