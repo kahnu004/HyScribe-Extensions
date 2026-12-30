@@ -85,6 +85,13 @@ func fromHost(v hs.Value) string {
 		return v.F3
 	case hs.KindInt:
 		return lcp.Itoa64(v.F1)
+	case hs.KindBool:
+		if v.F1 != 0 {
+			return "1"
+		}
+		return ""
+	case hs.KindFloat:
+		return lcp.Itoa64(int64(v.F2))
 	}
 	return ""
 }
@@ -259,7 +266,7 @@ func buildPostData(hp hs.Post, p *lcp.Params) lcp.PostData {
 			attrJSON := `{"alt":` + lcp.EscAttr(hp.Title) + `,"class":` + lcp.EscAttr(thumbClass) + `}`
 			imgHTML := hs.AttachmentImage(thumbID, hs.Text(p.ThumbnailSize), attrJSON)
 			if imgHTML != "" {
-				pd.ThumbnailHTML = `<a href="` + pd.Permalink + `" title="` + lcp.EscAttr(hp.Title) + `">` + imgHTML + `</a>`
+				pd.ThumbnailHTML = `<a href="` + lcp.EscAttr(pd.Permalink) + `" title="` + lcp.EscAttr(hp.Title) + `">` + imgHTML + `</a>`
 			}
 		}
 	}
@@ -342,10 +349,12 @@ func getCustomFields(postID uint64, displayKeys string) map[string][]string {
 			var strVals []string
 			for _, v := range vals {
 				s := fromHost(v)
-				// Sanitize custom field values as the original does
-				// with wp_kses_post.
-				if ksed := hostText("wp_kses_post", hs.Text(s)); ksed != "" {
-					s = ksed
+				// Sanitize custom field values through wp_kses_post.
+				// Drop on host failure (never use unsanitized value).
+				if v, err := hs.Get("wp_kses_post", hs.Text(s)); err == nil {
+					s = fromHost(v)
+				} else {
+					s = ""
 				}
 				strVals = append(strVals, s)
 			}
@@ -638,8 +647,18 @@ func jsonEscStr(s string) string {
 			out = append(out, '\\', '\\')
 		case '\n':
 			out = append(out, '\\', 'n')
+		case '\r':
+			out = append(out, '\\', 'r')
+		case '\t':
+			out = append(out, '\\', 't')
 		default:
-			out = append(out, s[i])
+			if s[i] < 0x20 {
+				out = append(out, '\\', 'u', '0', '0',
+					"0123456789abcdef"[s[i]>>4],
+					"0123456789abcdef"[s[i]&0xf])
+			} else {
+				out = append(out, s[i])
+			}
 		}
 	}
 	return string(out)

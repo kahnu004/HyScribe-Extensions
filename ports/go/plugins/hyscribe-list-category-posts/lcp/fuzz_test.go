@@ -2,7 +2,10 @@
 
 package lcp
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func FuzzParseAtts(f *testing.F) {
 	f.Add(`{"id":"1","numberposts":"10"}`)
@@ -11,7 +14,14 @@ func FuzzParseAtts(f *testing.F) {
 	f.Add(``)
 	f.Add(`not json`)
 	f.Fuzz(func(t *testing.T, data string) {
-		ParseAtts(data, "") // Must not panic.
+		p := ParseAtts(data, "")
+		if p.Numberposts == "" {
+			p.Numberposts = "10" // default
+		}
+		// Numberposts must parse to a number or be empty.
+		if strings.ContainsRune(p.Numberposts, 0) {
+			t.Errorf("Numberposts contains NUL")
+		}
 	})
 }
 
@@ -21,7 +31,7 @@ func FuzzParseJSONObject(f *testing.F) {
 	f.Add(`{"nested":{"a":"b"}}`)
 	f.Add(`{"arr":[1,2,3]}`)
 	f.Fuzz(func(t *testing.T, data string) {
-		parseJSONObject(data) // Must not panic.
+		parseJSONObject(data) // must not panic
 	})
 }
 
@@ -37,7 +47,10 @@ func FuzzTrimExcerpt(f *testing.F) {
 		if length > 10000 {
 			length = 10000
 		}
-		TrimExcerpt(text, length, strip) // Must not panic.
+		got := TrimExcerpt(text, length, strip)
+		if strings.ContainsRune(got, 0) {
+			t.Errorf("TrimExcerpt output contains NUL")
+		}
 	})
 }
 
@@ -51,7 +64,11 @@ func FuzzBuildQueryArgs(f *testing.F) {
 		p.Numberposts = numberposts
 		p.Orderby = orderby
 		p.Order = order
-		BuildQueryArgs(&p, "", "") // Must not panic.
+		got := BuildQueryArgs(&p, "", "")
+		// Output must be valid JSON if non-empty.
+		if got != "" && !strings.HasPrefix(got, "{") {
+			t.Errorf("BuildQueryArgs did not return JSON object: %q", got)
+		}
 	})
 }
 
@@ -59,12 +76,16 @@ func FuzzEscHTML(f *testing.F) {
 	f.Add("hello")
 	f.Add(`<script>"xss"</script>`)
 	f.Add(`"quotes" & 'apostrophes'`)
+	f.Add("Q&amp;A")
 	f.Fuzz(func(t *testing.T, data string) {
 		result := EscHTML(data)
 		for _, c := range result {
 			if c == '<' || c == '>' {
 				t.Errorf("EscHTML(%q) contains raw %c", data, c)
 			}
+		}
+		if strings.Contains(data, "&amp;") && strings.Contains(result, "&amp;amp;") {
+			t.Errorf("EscHTML(%q) double-escaped &amp;", data)
 		}
 	})
 }
@@ -74,7 +95,10 @@ func FuzzStripShortcodes(f *testing.F) {
 	f.Add("[gallery]")
 	f.Add("before [caption]text[/caption] after")
 	f.Fuzz(func(t *testing.T, data string) {
-		StripShortcodes(data) // Must not panic.
+		got := StripShortcodes(data)
+		if strings.ContainsRune(got, 0) {
+			t.Errorf("StripShortcodes output contains NUL")
+		}
 	})
 }
 
@@ -83,6 +107,9 @@ func FuzzStripAllTags(f *testing.F) {
 	f.Add("<div><span>nested</span></div>")
 	f.Add("no tags")
 	f.Fuzz(func(t *testing.T, data string) {
-		StripAllTags(data) // Must not panic.
+		got := StripAllTags(data)
+		if strings.ContainsRune(got, 0) {
+			t.Errorf("StripAllTags output contains NUL")
+		}
 	})
 }

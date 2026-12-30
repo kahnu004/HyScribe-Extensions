@@ -149,7 +149,7 @@ func RenderList(posts []PostData, p *Params, cats []CategoryData, totalPosts int
 
 		// Modified date
 		if p.DateModified == "yes" {
-			out.WriteString(Wrap(" "+post.FormattedModDate, p.DateModifiedTag, p.DateModifiedClass))
+			out.WriteString(Wrap(" "+EscHTML(post.FormattedModDate), p.DateModifiedTag, p.DateModifiedClass))
 		}
 
 		// Author
@@ -176,7 +176,7 @@ func RenderList(posts []PostData, p *Params, cats []CategoryData, totalPosts int
 
 		// Posts morelink
 		if NotEmpty(p.PostsMorelink) {
-			props := []string{"href", post.Permalink}
+			props := []string{"href", EscAttr(post.Permalink)}
 			if p.PostsMorelinkClass != "" {
 				props = append(props, "class", EscAttr(p.PostsMorelinkClass))
 			}
@@ -201,7 +201,7 @@ func RenderList(posts []PostData, p *Params, cats []CategoryData, totalPosts int
 
 	// More link
 	if NotEmpty(p.Morelink) && len(cats) > 0 {
-		moreLinkProps := []string{"href", cats[0].Link}
+		moreLinkProps := []string{"href", EscAttr(cats[0].Link)}
 		moreText := p.Morelink
 		if moreText == "" {
 			moreText = "More posts"
@@ -235,7 +235,7 @@ func renderCategoryLink(p *Params, cats []CategoryData) string {
 			s += " " + EscHTML(Itoa64(cat.Count))
 		}
 		if p.Catlink == "yes" {
-			s = ToHTML("a", []string{"href", cat.Link}, s, true)
+			s = ToHTML("a", []string{"href", EscAttr(cat.Link)}, s, true)
 		}
 		links = append(links, s)
 	}
@@ -286,7 +286,7 @@ func renderPostTitle(post PostData, p *Params) string {
 	}
 
 	if !link {
-		output := Wrap(title+suffix, tag, cssClass)
+		output := Wrap(EscHTML(title)+suffix, tag, cssClass)
 		return output
 	}
 	if tag == "" {
@@ -308,7 +308,7 @@ func limitTitle(title string, limit int) string {
 }
 
 func renderPostLink(post PostData, text, cssClass, linkTarget string) string {
-	props := []string{"href", post.Permalink}
+	props := []string{"href", EscAttr(post.Permalink)}
 	if cssClass != "" {
 		props = append(props, "class", EscAttr(cssClass))
 	}
@@ -329,9 +329,9 @@ func renderAuthor(post PostData, p *Params) string {
 	info := EscHTML(post.AuthorName)
 	if p.AuthorPostsLink == "yes" && post.AuthorLink != "" {
 		info = ToHTML("a", []string{
-			"href", post.AuthorLink,
+			"href", EscAttr(post.AuthorLink),
 			"title", EscAttr(post.AuthorName),
-		}, post.AuthorName, true)
+		}, EscHTML(post.AuthorName), true)
 	}
 	return Wrap(info, p.AuthorTag, p.AuthorClass)
 }
@@ -375,7 +375,7 @@ func renderPostTerms(terms []TermData, p *Params, tax string) string {
 	for _, term := range terms {
 		s := term.Name
 		if linkTerms && term.Link != "" {
-			s = ToHTML("a", []string{"href", term.Link}, EscHTML(s), true)
+			s = ToHTML("a", []string{"href", EscAttr(term.Link)}, EscHTML(s), true)
 		}
 		if inner != "" {
 			s = ToHTML(inner, []string{"class", EscAttr(tax + "-" + term.Slug)}, s, true)

@@ -27,7 +27,7 @@ sponsored or supported by Fernando Briano.
 
 ### Wired today
 
-- **[catlist] shortcode**: Registration and execution via SDK 0.8's shortcode
+- **[catlist] shortcode**: Registration and execution via SDK 0.9's shortcode
   and query interfaces. All 100+ shortcode parameters are parsed. The query
   builder translates parameters into WP_Query JSON arguments. Post data
   (title, permalink, date, author, excerpt, content, thumbnail, tags,
