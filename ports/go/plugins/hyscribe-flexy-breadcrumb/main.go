@@ -303,11 +303,13 @@ func valueInt(v hs.Value) int64 {
 func (h *hostWp) PostTitle() string {
 	id := currentPostID()
 	if id > 0 {
-		return hostText("get_the_title", hs.Int(id))
+		return hostText("get_post_field", hs.Text("post_title"), hs.Int(id))
 	}
-	return hostText("get_the_title")
+	return ""
 }
-func (h *hostWp) PostTitleByID(id int64) string { return hostText("get_the_title", hs.Int(id)) }
+func (h *hostWp) PostTitleByID(id int64) string {
+	return hostText("get_post_field", hs.Text("post_title"), hs.Int(id))
+}
 func (h *hostWp) Permalink() string {
 	id := currentPostID()
 	if id > 0 {
