@@ -51,7 +51,6 @@ sponsored or supported by PressTigers.
 - Shortcode attributes: show_on_front, dir, rtl
 - Settings page with General and Typography tabs
 - Activation defaults
-- Uninstall cleanup (delete fbc_settings_options)
 - Frontend CSS and JS assets
 - Font Awesome CSS for icons
 - Accessible markup with aria-label, aria-current, aria-hidden

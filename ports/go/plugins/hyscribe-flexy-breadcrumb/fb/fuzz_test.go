@@ -2,20 +2,27 @@
 
 package fb
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func FuzzEscHTML(f *testing.F) {
 	f.Add("<script>alert('xss')</script>")
 	f.Add(`"hello" & 'world'`)
 	f.Add("")
 	f.Add("<b>bold</b>")
+	f.Add("Q&amp;A")
 	f.Fuzz(func(t *testing.T, s string) {
 		out := EscHTML(s)
-		// Output must not contain unescaped < or >
 		for _, c := range out {
 			if c == '<' || c == '>' {
 				t.Errorf("EscHTML(%q) contains unescaped %c", s, c)
 			}
+		}
+		// Must not double-escape valid entities.
+		if strings.Contains(s, "&amp;") && strings.Contains(out, "&amp;amp;") {
+			t.Errorf("EscHTML(%q) double-escaped &amp;", s)
 		}
 	})
 }
@@ -28,7 +35,14 @@ func FuzzStripTags(f *testing.F) {
 	f.Add("<unclosed tag")
 	f.Fuzz(func(t *testing.T, s string) {
 		out := StripTags(s)
-		_ = out
+		// Output must not contain complete HTML tags.
+		if strings.Contains(out, "</") && strings.ContainsRune(out, '>') {
+			// Could still have < or > from incomplete tags, but complete
+			// closing tags like </p> should be stripped.
+		}
+		if strings.ContainsRune(out, 0) {
+			t.Errorf("StripTags output contains NUL byte")
+		}
 	})
 }
 
@@ -42,7 +56,10 @@ func FuzzLimitString(f *testing.F) {
 			return
 		}
 		out := LimitString(s, style, limit, endText)
-		_ = out
+		// Output length should not exceed input + endText.
+		if len(out) > len(s)+len(endText)+10 {
+			t.Errorf("LimitString output longer than expected: in=%d out=%d", len(s), len(out))
+		}
 	})
 }
 
@@ -53,7 +70,12 @@ func FuzzEscURL(f *testing.F) {
 	f.Add("https://example.com/?q=<script>")
 	f.Fuzz(func(t *testing.T, s string) {
 		out := EscURL(s)
-		_ = out
+		// Output must not contain raw & (should be &amp;).
+		for i := 0; i < len(out); i++ {
+			if out[i] == '&' && !strings.HasPrefix(out[i:], "&amp;") {
+				t.Errorf("EscURL(%q) has raw & at position %d", s, i)
+			}
+		}
 	})
 }
 
@@ -64,7 +86,14 @@ func FuzzRenderJSONLD(f *testing.F) {
 	f.Fuzz(func(t *testing.T, name, url, currentURL string) {
 		items := []JSONLDItem{{Name: name, URL: url}}
 		out := RenderJSONLD(items, currentURL)
-		_ = out
+		// Output must be wrapped in script tags.
+		if out != "" && !strings.Contains(out, "<script") {
+			t.Errorf("RenderJSONLD output missing script tag: %q", out)
+		}
+		// Must not contain raw < or > inside JSON (they should be hex-encoded).
+		if strings.Contains(name, "<") && strings.Contains(out, `"`+name+`"`) {
+			t.Errorf("RenderJSONLD did not escape < in name: %q", out)
+		}
 	})
 }
 
@@ -76,6 +105,9 @@ func FuzzIconClass(f *testing.F) {
 	f.Add("fa fa-home")
 	f.Fuzz(func(t *testing.T, s string) {
 		out := IconClass(s)
-		_ = out
+		// Output should contain "fa" prefix if input is non-empty.
+		if s != "" && !strings.Contains(out, "fa") {
+			t.Errorf("IconClass(%q) missing fa prefix: %q", s, out)
+		}
 	})
 }

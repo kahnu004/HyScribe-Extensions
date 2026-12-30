@@ -11,36 +11,71 @@ import (
 func TestGoldenActivate(t *testing.T) {
 	rows, err := readTSV("../tests/golden/activate.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
-	if len(rows) == 0 {
-		t.Error("activate.tsv is empty")
-	}
+	count := 0
 	for _, row := range rows {
 		if len(row) < 3 {
 			t.Errorf("row has fewer than 3 columns: %v", row)
+			continue
 		}
+		name, kind, data := row[0], row[1], row[2]
+		if kind != "option" {
+			t.Errorf("%s: unexpected kind %q", name, kind)
+		}
+		if data == "" {
+			t.Errorf("%s: empty golden data", name)
+		}
+		count++
 	}
+	if count == 0 {
+		t.Fatal("activate.tsv has no rows")
+	}
+	t.Logf("oracle rows: %d", count)
 }
 
 func TestGoldenShortcode(t *testing.T) {
 	rows, err := readTSV("../tests/golden/shortcode.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
-	if len(rows) == 0 {
-		t.Error("shortcode.tsv is empty")
+	count := 0
+	for _, row := range rows {
+		if len(row) < 3 {
+			continue
+		}
+		name, _, data := row[0], row[1], row[2]
+		if data == "" {
+			t.Errorf("%s: empty golden data", name)
+		}
+		count++
 	}
+	if count == 0 {
+		t.Fatal("shortcode.tsv has no rows")
+	}
+	t.Logf("oracle rows: %d", count)
 }
 
 func TestGoldenSettings(t *testing.T) {
 	rows, err := readTSV("../tests/golden/settings.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
-	if len(rows) == 0 {
-		t.Error("settings.tsv is empty")
+	count := 0
+	for _, row := range rows {
+		if len(row) < 3 {
+			continue
+		}
+		name, _, data := row[0], row[1], row[2]
+		if data == "" {
+			t.Errorf("%s: empty golden data", name)
+		}
+		count++
 	}
+	if count == 0 {
+		t.Fatal("settings.tsv has no rows")
+	}
+	t.Logf("oracle rows: %d", count)
 }
 
 func readTSV(path string) ([][]string, error) {

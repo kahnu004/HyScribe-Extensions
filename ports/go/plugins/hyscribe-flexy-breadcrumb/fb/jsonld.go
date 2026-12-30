@@ -69,7 +69,13 @@ func jsonString(s string) string {
 		case '\t':
 			b.WriteString("\\t")
 		default:
-			b.WriteRune(c)
+			if c < 0x20 {
+				b.WriteString("\\u00")
+				b.WriteByte("0123456789abcdef"[c>>4])
+				b.WriteByte("0123456789abcdef"[c&0xf])
+			} else {
+				b.WriteRune(c)
+			}
 		}
 	}
 	b.WriteByte('"')

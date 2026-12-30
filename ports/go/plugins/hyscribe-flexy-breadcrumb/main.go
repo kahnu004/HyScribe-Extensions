@@ -155,7 +155,29 @@ func sanitize(args []hs.Value) (hs.Value, error) {
 	if len(args) == 0 {
 		return hs.Null(), nil
 	}
-	return args[0], nil
+	if !hs.Can("manage_options") {
+		return args[0], nil
+	}
+	// Merge new values into stored option to preserve unknown keys.
+	newJSON := valueString(args[0])
+	if stored, ok, err := hs.GetOption(fb.OptionName); err == nil && ok {
+		storedJSON := valueString(stored)
+		newJSON = mergeJSON(newJSON, storedJSON)
+	}
+	return hs.JSON(newJSON), nil
+}
+
+// mergeJSON merges newJSON into storedJSON: keys in new overwrite stored,
+// keys only in stored are preserved.
+func mergeJSON(newJSON, storedJSON string) string {
+	newMap := decodeJSONMap(newJSON)
+	storedMap := decodeJSONMap(storedJSON)
+	for k, v := range storedMap {
+		if _, exists := newMap[k]; !exists {
+			newMap[k] = v
+		}
+	}
+	return encodeMap(newMap)
 }
 
 // hostWp implements fb.Wp through the HyScribe SDK.
@@ -182,6 +204,8 @@ func valueString(v hs.Value) string {
 			return "1"
 		}
 		return ""
+	case hs.KindFloat:
+		return itoa64(int64(v.F2))
 	}
 	return ""
 }
@@ -289,7 +313,7 @@ func (h *hostWp) Permalink() string {
 	if id > 0 {
 		return hostText("get_permalink", hs.Int(id))
 	}
-	return hostText("get_permalink")
+	return ""
 }
 func (h *hostWp) PermalinkByID(id int64) string { return hostText("get_permalink", hs.Int(id)) }
 
@@ -514,24 +538,35 @@ func jsonVal(s string) (string, string) {
 	return strings.TrimSpace(s[:end]), s[end:]
 }
 
-// encodeMap encodes a string map as a JSON object.
+// encodeMap encodes a string map as a JSON object with sorted keys.
 func encodeMap(m map[string]string) string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sortStrings(keys)
 	var b strings.Builder
 	b.WriteByte('{')
-	first := true
-	for k, v := range m {
-		if !first {
+	for i, k := range keys {
+		if i > 0 {
 			b.WriteByte(',')
 		}
-		first = false
 		b.WriteByte('"')
 		b.WriteString(k)
 		b.WriteString(`":"`)
-		b.WriteString(strings.ReplaceAll(v, `"`, `\"`))
+		b.WriteString(strings.ReplaceAll(m[k], `"`, `\"`))
 		b.WriteByte('"')
 	}
 	b.WriteByte('}')
 	return b.String()
+}
+
+func sortStrings(s []string) {
+	for i := 1; i < len(s); i++ {
+		for j := i; j > 0 && s[j] < s[j-1]; j-- {
+			s[j], s[j-1] = s[j-1], s[j]
+		}
+	}
 }
 
 // decodeIntSlice decodes a JSON array of ints from a Value.
