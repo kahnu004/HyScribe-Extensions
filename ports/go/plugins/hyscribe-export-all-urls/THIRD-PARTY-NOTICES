@@ -1,0 +1,27 @@
+This package is a port of Export All URLs 6.0 for HyScribe.
+
+Export All URLs
+Copyright 2016 Atlas Gondal
+License: GPL-2.0-or-later
+https://wordpress.org/plugins/export-all-urls/
+
+The readme.txt header says: "License: GPLv2 or later"
+The extract-all-urls.php header says: "License: GPLv2 or later"
+
+Per the porting rules, "GPLv2 or later" counts as GPL-2.0-or-later,
+which is compatible with AGPL-3.0-or-later.
+
+The following files from the original Export All URLs 6.0 archive are
+shipped in this package under public/:
+
+  CSS:
+    assets/css/style.css
+
+  JavaScript:
+    assets/js/script.js
+
+  Images:
+    assets/images/paypal-donate.svg
+
+All files listed above are from the original Export All URLs plugin and
+are distributed under GPL-2.0-or-later.

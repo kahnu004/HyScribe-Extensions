@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[extension]
+kind = "plugin"
+id = "hyscribe-export-all-urls"
+version = "6.0"
+sdk = "0.9"
+replaces = "export-all-urls/extract-all-urls.php"
+replaces_versions = "=6.0"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Export All URLs"
+description = "Drop-in port for Export All URLs. Extract Title, URL, Categories, Tags, Author, Word Count, Excerpt, Featured Image and more for posts, pages and any custom post type. Display the data in the dashboard or download it as CSV or JSON."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = [
+    "eau_db_version",
+]
+
+[hooks]
+actions = [
+    "load-tools_page_extract-all-urls-settings",
+    "admin_enqueue_scripts",
+]
+filters = [
+    "plugin_action_links_export-all-urls/extract-all-urls.php",
+]
+
+[database]
+own = ["eau_snapshots", "eau_snapshot_items"]
+
+[request]
+client = true
+
+[users]
+profiles = true
+queries = true
+
+[admin]
