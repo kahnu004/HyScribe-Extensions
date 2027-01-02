@@ -284,6 +284,7 @@ func SettingsPage(settingsFields string, s Settings, menuSlug, activeTab string)
 		{"alerts", "Alerts"},
 		{"log_forwarding", "Log Forwarding"},
 		{"privacy", "Privacy &amp; Data"},
+		{"licences", "Licences"},
 	}
 
 	html += `<nav class="sh-SettingsTabs"><ul class="sh-SettingsTabs-tabs">`
@@ -322,6 +323,8 @@ func SettingsPage(settingsFields string, s Settings, menuSlug, activeTab string)
 		html += settingsTabLogForwarding()
 	case "privacy":
 		html += settingsTabPrivacy(s)
+	case "licences":
+		html += settingsTabLicences()
 	default:
 		html += settingsTabGeneral(settingsFields, s)
 	}
@@ -382,14 +385,41 @@ func settingsTabGeneral(settingsFields string, s Settings) string {
 
 func settingsTabEmailReports() string {
 	html := `<div class="sh-SettingsCard">`
-	html += `<h2><span class="dashicons dashicons-email"></span> Email Reports</h2>`
+	html += `<h2><span class="dashicons dashicons-email"></span> Email Reports (Weekly Activity Digest)</h2>`
+	html += `<p style="color:#646970;">Stay on top of your site without logging in.</p>`
 	html += `<table class="form-table"><tbody>`
-	html += `<tr><th scope="row">Weekly email report</th><td>`
-	html += `<p>Get a summary of your site's activity by email every week, so you know what changed even when you are not logged in.</p>`
-	html += `<p>A summary of the past week is sent every Monday.</p>`
-	html += `<p><em>Email report configuration requires the Simple History Premium add-on.</em></p>`
+
+	// Enable section
+	html += `<tr><th scope="row"><span class="dashicons dashicons-email-alt" style="color:#646970;margin-right:6px;"></span> Enable</th><td>`
+	html += `<label><input type="checkbox" name="simple_history_email_report_enabled" value="1"> Enable weekly digest</label>`
+	html += `<p style="margin-top:12px;">Every Monday, get a summary of:</p>`
+	html += `<ul style="list-style:none;padding:0;margin:8px 0;">`
+	html += `<li style="padding:4px 0;"><span class="dashicons dashicons-yes" style="color:#3f9349;"></span> Total event count and daily breakdown</li>`
+	html += `<li style="padding:4px 0;"><span class="dashicons dashicons-yes" style="color:#3f9349;"></span> Number of posts and pages created or updated</li>`
+	html += `<li style="padding:4px 0;"><span class="dashicons dashicons-yes" style="color:#3f9349;"></span> Login statistics (successful and failed)</li>`
+	html += `<li style="padding:4px 0;"><span class="dashicons dashicons-yes" style="color:#3f9349;"></span> User creation and profile update counts</li>`
+	html += `<li style="padding:4px 0;"><span class="dashicons dashicons-yes" style="color:#3f9349;"></span> Plugin activation and deactivation counts</li>`
+	html += `<li style="padding:4px 0;"><span class="dashicons dashicons-yes" style="color:#3f9349;"></span> WordPress core update count</li>`
+	html += `</ul>`
 	html += `</td></tr>`
+
+	// Recipients section
+	html += `<tr><th scope="row"><span class="dashicons dashicons-groups" style="color:#646970;margin-right:6px;"></span> Recipients</th><td>`
+	html += `<label><input type="checkbox" name="simple_history_email_report_include_admin" value="1" checked="checked"> Site admin</label>`
+	html += `<p style="color:#646970;margin-top:4px;">Follows the admin email in <a href="options-general.php">Settings &rarr; General</a>.</p>`
+	html += `<p style="margin-top:12px;">Also send to</p>`
+	html += `<textarea name="simple_history_email_report_recipients" rows="3" cols="40" style="width:100%;max-width:400px;" placeholder="One email address per line."></textarea>`
+	html += `<p style="color:#646970;">One email address per line.</p>`
+	html += `</td></tr>`
+
+	// Preview section
+	html += `<tr><th scope="row"><span class="dashicons dashicons-visibility" style="color:#646970;margin-right:6px;"></span> Preview</th><td>`
+	html += `<p><a href="#">Show email preview</a> | <a href="#">Send test email</a></p>`
+	html += `<p style="color:#646970;margin-top:8px;"><span class="dashicons dashicons-lightbulb" style="font-size:14px;width:14px;height:14px;"></span> Pro tip: The digest helps you catch unauthorized changes even when you're away from your site.</p>`
+	html += `</td></tr>`
+
 	html += `</tbody></table></div>`
+	html += `<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Save Changes"></p>`
 	return html
 }
 
@@ -416,6 +446,19 @@ func settingsTabLogForwarding() string {
 	html += `<tr><th scope="row">File channel</th><td>`
 	html += `<p>Write log events to a file on the server. Useful for integration with log aggregation tools.</p>`
 	html += `<p><em>Log forwarding configuration requires the Simple History Premium add-on for advanced channels (Slack, webhook, syslog).</em></p>`
+	html += `</td></tr>`
+	html += `</tbody></table></div>`
+	return html
+}
+
+func settingsTabLicences() string {
+	html := `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-admin-network"></span> Licences</h2>`
+	html += `<p>Manage your Simple History add-on licence keys.</p>`
+	html += `<table class="form-table"><tbody>`
+	html += `<tr><th scope="row">Add-on licences</th><td>`
+	html += `<p>No add-ons are currently installed.</p>`
+	html += `<p>Visit <a href="https://simple-history.com/add-ons/" target="_blank" rel="noopener">simple-history.com/add-ons</a> to see available add-ons.</p>`
 	html += `</td></tr>`
 	html += `</tbody></table></div>`
 	return html
