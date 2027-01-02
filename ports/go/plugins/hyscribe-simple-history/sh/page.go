@@ -16,131 +16,141 @@ func DefaultSettings() Settings {
 	}
 }
 
-// pageCSS returns the inline CSS for the admin pages, matching the PHP
-// plugin's style as closely as possible with server-rendered HTML.
+// pageCSS returns the inline CSS matching the PHP plugin's styles.css and
+// variables.css as closely as possible for server-rendered HTML.
 func pageCSS() string {
 	return `<style>
-.sh-header{background:#1d2327;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:20px;margin:-1px -1px 0 -20px;flex-wrap:wrap}
-.sh-header h1{font-size:20px;font-weight:600;margin:0;color:#fff;display:flex;align-items:center;gap:8px}
-.sh-header a{color:#c3c4c7;text-decoration:none;font-size:13px}
-.sh-header a:hover{color:#fff}
-.sh-header .sh-header-links{display:flex;gap:16px;align-items:center}
-.sh-tabs{border-bottom:1px solid #c3c4c7;margin:0 0 20px;padding:9px 0 0;display:flex;gap:0}
-.sh-tabs a{display:inline-block;padding:6px 12px;text-decoration:none;color:#50575e;border:1px solid transparent;border-bottom:none;margin-bottom:-1px;font-size:14px}
-.sh-tabs a.active{background:#fff;border-color:#c3c4c7;border-bottom-color:#fff;color:#1d2327;font-weight:600}
-.sh-tabs a:hover{color:#1d2327}
-.sh-settings-section{margin:0 0 30px}
-.sh-settings-section h2{font-size:16px;border-bottom:1px solid #eee;padding-bottom:8px;display:flex;align-items:center;gap:8px}
-.sh-field{display:flex;padding:12px 0;border-bottom:1px solid #f0f0f1}
-.sh-field-label{width:200px;min-width:200px;font-weight:600;padding-top:4px;color:#1d2327}
-.sh-field-input{flex:1}
-.sh-field-input label{display:block;margin-bottom:4px}
-.sh-field-input .description{color:#646970;font-size:13px;margin-top:4px}
-.sh-field-input select{min-width:80px}
-.sh-event{padding:16px 20px;border-bottom:1px solid #f0f0f1;display:flex;gap:12px}
-.sh-event:hover{background:#f6f7f7}
-.sh-event-avatar{width:36px;height:36px;border-radius:50%;background:#dcdcde;display:flex;align-items:center;justify-content:center;font-size:14px;color:#50575e;flex-shrink:0}
-.sh-event-content{flex:1}
-.sh-event-header{color:#646970;font-size:13px;margin-bottom:4px}
-.sh-event-header .sh-user{color:#2271b1;font-weight:500}
-.sh-event-header .sh-time{color:#787c82}
-.sh-event-header .sh-logger{color:#787c82}
-.sh-event-message{font-size:14px;color:#1d2327}
-.sh-event-level{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:500;text-transform:uppercase;margin-left:8px}
-.sh-level-info{background:#e7f5fe;color:#0a4b78}
-.sh-level-warning{background:#fcf0e3;color:#6e3b00}
-.sh-level-error,.sh-level-critical,.sh-level-emergency,.sh-level-alert{background:#fce4e4;color:#8a1116}
-.sh-level-debug{background:#f0f0f1;color:#50575e}
-.sh-level-notice{background:#e7f5fe;color:#0a4b78}
-.sh-toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid #c3c4c7;background:#f6f7f7}
-.sh-toolbar-left{display:flex;align-items:center;gap:12px}
-.sh-toolbar-right{display:flex;align-items:center;gap:8px}
-.sh-event-count{font-weight:600;color:#1d2327}
-.sh-events-list{background:#fff;border:1px solid #c3c4c7;border-radius:4px}
-.sh-date-separator{padding:8px 20px;background:#f6f7f7;color:#646970;font-size:13px;font-weight:600;border-bottom:1px solid #f0f0f1}
-.sh-pagination{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid #c3c4c7;background:#f6f7f7;justify-content:center}
-.sh-pagination a{text-decoration:none;padding:4px 10px;border:1px solid #c3c4c7;border-radius:3px;color:#2271b1;background:#fff}
-.sh-pagination a:hover{border-color:#2271b1;color:#135e96}
-.sh-pagination .current{font-weight:600}
-.sh-clear-btn{background:#d63638;color:#fff;border:none;padding:6px 14px;border-radius:3px;cursor:pointer;font-size:13px}
-.sh-clear-btn:hover{background:#b32d2e}
-.sh-sidebar{float:right;width:300px;margin-left:20px}
-.sh-sidebar-box{border:1px solid #c3c4c7;border-radius:4px;background:#fff;padding:16px;margin-bottom:16px}
-.sh-sidebar-box h3{margin:0 0 12px;font-size:14px}
-.sh-stats{display:flex;gap:0;text-align:center}
-.sh-stats div{flex:1;padding:8px 0}
-.sh-stats .sh-stat-num{font-size:24px;font-weight:600;color:#2271b1}
-.sh-stats .sh-stat-label{font-size:12px;color:#646970}
+:root{--sh-color-gray:#c3c4c7;--sh-color-gray-2:#a7aaad;--sh-color-gray-3:#646970;--sh-color-gray-4:#ededed;--sh-color-green:#3f9349;--sh-color-separator:rgb(229,229,229);--sh-color-item-hover:#fafafa;--sh-color-white:#fff;--sh-font-size-small:0.75rem;--sh-font-size-normal:0.8125rem;--sh-spacing-xsmall:0.25rem;--sh-spacing-small:0.5rem;--sh-spacing-medium:1rem;--sh-spacing-large:1.5rem;--sh-border-radius:4px;--sh-avatar-size:2rem}
+.sh-PageHeader{margin:0 0 0 -20px;padding:var(--sh-spacing-large);background:#fff;border-bottom:1px solid var(--sh-color-gray);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:1rem}
+.sh-PageHeader-titleGroup{display:flex;align-items:center;gap:10px;flex:1}
+.sh-PageHeader-title{font-size:23px;font-weight:400;margin:0;line-height:1;padding:0}
+.sh-PageHeader-titleLink{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:600}
+.sh-PageHeader-titleLink svg{color:#1d2327}
+.sh-PageHeader-settingsNav{display:flex;align-items:center;gap:var(--sh-spacing-small)}
+.sh-PageHeader-settingsIcon{display:inline-flex;align-items:center;gap:5px;color:#1d2327;font-weight:600;text-decoration:none;font-size:var(--sh-font-size-small);padding:4px;padding-left:var(--sh-spacing-medium);border-left:1px solid var(--sh-color-gray);transition:color .15s ease}
+.sh-PageHeader-settingsIcon:hover{color:#2271b1}
+.sh-HeaderStatus{display:flex;align-items:center;font-size:var(--sh-font-size-small)}
+.sh-HeaderStatus-zone{display:flex;flex-wrap:wrap;align-items:center;list-style:none;margin:0;padding:0}
+.sh-HeaderStatus-item{display:inline-flex;align-items:center;white-space:nowrap}
+.sh-HeaderStatus-item-inner{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--sh-color-gray-3);padding:4px 8px}
+a.sh-HeaderStatus-item-inner:hover{color:#2271b1}
+.sh-SettingsTabs{border-bottom:1px solid rgb(206,206,206);margin-bottom:0;margin-left:-20px;padding-left:20px}
+.sh-SettingsTabs-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;list-style:none;margin:0;padding:0}
+.sh-SettingsTabs-tab{margin:0}
+.sh-SettingsTabs-link{text-decoration:none;display:block;padding:1rem 1.5rem;color:inherit}
+.sh-SettingsTabs-link.is-active{font-weight:bold;box-shadow:inset 0 -2px #979797}
+a.sh-SettingsTabs-link:hover{color:var(--sh-color-green)}
+.sh-SettingsCard{background:var(--sh-color-white);border-radius:8px;padding:var(--sh-spacing-large);border:1px solid var(--sh-color-separator);margin-bottom:var(--sh-spacing-medium)}
+.sh-SettingsCard h2{margin-top:0;margin-bottom:var(--sh-spacing-small);display:flex;align-items:center;gap:8px;font-size:1.1em}
+.sh-SettingsCard .form-table th{width:220px;padding:var(--sh-spacing-medium) 0;vertical-align:top;text-align:left;font-weight:600;color:#1d2327}
+.sh-SettingsCard .form-table td{padding:var(--sh-spacing-medium) 10px}
+.sh-SettingsCard .form-table td label{display:block;margin-bottom:4px;cursor:pointer}
+.sh-SettingsCard .form-table td p{margin:0 0 6px}
+.sh-SettingsCard .form-table{border-collapse:collapse;width:100%}
+.sh-SettingsCard .form-table tr{border-bottom:1px solid var(--sh-color-separator)}
+.sh-SettingsCard .form-table tr:last-child{border-bottom:none}
+.SimpleHistoryWrap{max-width:100%}
+.SimpleHistoryLogitems{margin:0;padding:0;list-style:none;background:#fff;border:1px solid var(--sh-color-separator);border-radius:var(--sh-border-radius)}
+.SimpleHistoryLogitem{position:relative;list-style-type:none;margin:0;padding:var(--sh-spacing-medium);border-bottom:1px solid var(--sh-color-separator);display:flex;gap:12px}
+.SimpleHistoryLogitem:last-child{border-bottom:none}
+.SimpleHistoryLogitem:hover{background-color:var(--sh-color-item-hover)}
+.SimpleHistoryLogitem__senderImage{position:relative;border-radius:50%;overflow:hidden;width:36px;height:36px;min-width:36px;background:var(--sh-color-gray-4);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--sh-color-gray-3)}
+.SimpleHistoryLogitem__secondcol{flex:1;min-width:0}
+.SimpleHistoryLogitem__header{line-height:1.4;margin-top:2px;color:var(--sh-color-gray-3);font-size:var(--sh-font-size-small)}
+.SimpleHistoryLogitem__header .sh-user{color:#2271b1;font-weight:500;text-decoration:none}
+.SimpleHistoryLogitem__header .sh-time{color:var(--sh-color-gray-3)}
+.SimpleHistoryLogitem__header .sh-via{color:var(--sh-color-gray-2)}
+.SimpleHistoryLogitem__text{margin-top:0.4em;font-size:15px;color:#333;word-break:break-word}
+.sh-DateSeparator{padding:8px var(--sh-spacing-medium);background:#f6f7f7;color:var(--sh-color-gray-3);font-size:var(--sh-font-size-small);font-weight:600;border-bottom:1px solid var(--sh-color-separator)}
+.sh-LogLevel{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:500;text-transform:uppercase;margin-left:8px;vertical-align:middle}
+.sh-LogLevel--info{background:#e7f5fe;color:#0a4b78}
+.sh-LogLevel--warning{background:#fcf0e3;color:#6e3b00}
+.sh-LogLevel--error,.sh-LogLevel--critical,.sh-LogLevel--emergency,.sh-LogLevel--alert{background:#fce4e4;color:#8a1116}
+.sh-LogLevel--debug{background:#f0f0f1;color:#50575e}
+.sh-LogLevel--notice{background:#e7f5fe;color:#0a4b78}
+.sh-Toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px var(--sh-spacing-medium);border-bottom:1px solid var(--sh-color-separator);background:#f6f7f7;border-radius:var(--sh-border-radius) var(--sh-border-radius) 0 0}
+.sh-Toolbar-count{font-weight:600;color:#1d2327;font-size:var(--sh-font-size-normal)}
+.sh-ClearBtn{background:#d63638;color:#fff;border:1px solid #d63638;padding:4px 12px;border-radius:var(--sh-border-radius);cursor:pointer;font-size:13px;text-decoration:none;display:inline-block}
+.sh-ClearBtn:hover{background:#b32d2e;border-color:#b32d2e;color:#fff}
+.sh-Pagination{display:flex;align-items:center;gap:8px;padding:12px var(--sh-spacing-medium);border-top:1px solid var(--sh-color-separator);background:#f6f7f7;justify-content:center;border-radius:0 0 var(--sh-border-radius) var(--sh-border-radius)}
+.sh-Pagination a{text-decoration:none;padding:4px 10px;border:1px solid var(--sh-color-gray);border-radius:3px;color:#2271b1;background:#fff}
+.sh-Pagination a:hover{border-color:#2271b1;color:#135e96}
+.sh-Pagination .current{font-weight:600;color:#1d2327}
+.sh-EmptyState{padding:40px var(--sh-spacing-medium);text-align:center;color:var(--sh-color-gray-3)}
 </style>`
+}
+
+// shLogoSVG returns the Simple History clock icon SVG.
+func shLogoSVG() string {
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
 }
 
 // SettingsPage renders the settings page matching the PHP plugin's General tab.
 func SettingsPage(settingsFields string, s Settings, menuSlug string) string {
 	html := pageCSS()
 
-	// Header bar
-	html += `<div class="sh-header">`
-	html += `<h1>` + shLogo() + ` Simple History</h1>`
-	html += `<div class="sh-header-links">`
-	html += `<a href="admin.php?page=` + EscAttr(menuSlug) + `">Event Log</a>`
-	html += `</div></div>`
+	// Header matching sh-PageHeader
+	html += `<header class="sh-PageHeader">`
+	html += `<div class="sh-PageHeader-titleGroup">`
+	html += `<h1 class="sh-PageHeader-title"><a href="admin?page=` + EscAttr(menuSlug) + `" class="sh-PageHeader-titleLink">` + shLogoSVG() + ` Simple History</a></h1>`
+	html += `<nav class="sh-PageHeader-settingsNav">`
+	html += `<a href="admin?page=` + EscAttr(menuSlug) + `" class="sh-PageHeader-settingsIcon">`
+	html += `<span class="dashicons dashicons-list-view"></span> Event Log</a>`
+	html += `<div class="sh-HeaderStatus"><ul class="sh-HeaderStatus-zone">`
+	html += `<li class="sh-HeaderStatus-item"><span class="sh-HeaderStatus-item-inner">`
+	html += `<span class="dashicons dashicons-clock"></span> History kept: ` + itoa(s.RetentionDays) + ` days</span></li>`
+	html += `</ul></div>`
+	html += `</nav></div></header>`
 
-	// Tabs
-	html += `<div class="sh-tabs">`
-	html += `<a href="#" class="active">General</a>`
-	html += `</div>`
+	// Settings tabs
+	html += `<nav class="sh-SettingsTabs"><ul class="sh-SettingsTabs-tabs">`
+	html += `<li class="sh-SettingsTabs-tab"><a href="#" class="sh-SettingsTabs-link is-active">General</a></li>`
+	html += `</ul></nav>`
 
-	// Settings form
-	html += `<div class="wrap">`
+	// Settings form in sh-SettingsCard
+	html += `<div class="wrap sh-Page-content" style="margin-top:20px;">`
 	html += `<form method="post" action="options.php">`
 	html += settingsFields
 
-	// Show history
-	html += `<div class="sh-settings-section"><h2>General</h2>`
+	html += `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-admin-generic"></span> General</h2>`
+	html += `<table class="form-table"><tbody>`
 
-	html += `<div class="sh-field">`
-	html += `<div class="sh-field-label">Show history</div>`
-	html += `<div class="sh-field-input">`
+	// Show history
+	html += `<tr><th scope="row">Show history</th><td>`
 	html += `<label><input type="checkbox" name="simple_history_show_on_dashboard" value="1"` + checked(s.ShowOnDashboard) + `> on the dashboard</label>`
 	html += `<label><input type="checkbox" name="simple_history_show_in_admin_bar" value="1"` + checked(s.ShowInAdminBar) + `> in the admin bar</label>`
-	html += `</div></div>`
+	html += `</td></tr>`
 
 	// History menu position
-	html += `<div class="sh-field">`
-	html += `<div class="sh-field-label">History menu position</div>`
-	html += `<div class="sh-field-input">`
+	html += `<tr><th scope="row">History menu position</th><td><fieldset>`
 	html += `<label><input type="radio" name="simple_history_menu_page_location" value="top"` + radio(s.MenuPageLocation, "top") + `> Top of main menu</label>`
 	html += `<label><input type="radio" name="simple_history_menu_page_location" value="bottom"` + radio(s.MenuPageLocation, "bottom") + `> Bottom of main menu</label>`
 	html += `<label><input type="radio" name="simple_history_menu_page_location" value="inside_dashboard"` + radio(s.MenuPageLocation, "inside_dashboard") + `> Inside dashboard menu item</label>`
 	html += `<label><input type="radio" name="simple_history_menu_page_location" value="inside_tools"` + radio(s.MenuPageLocation, "inside_tools") + `> Inside tools menu item</label>`
-	html += `</div></div>`
+	html += `</fieldset></td></tr>`
 
 	// Items per page
-	html += `<div class="sh-field">`
-	html += `<div class="sh-field-label">Items per page</div>`
-	html += `<div class="sh-field-input">`
-	html += `<div style="margin-bottom:8px;">Number of items per page on the log page`
-	html += ` <select name="simple_history_pager_size">`
+	html += `<tr><th scope="row">Items per page</th><td>`
+	html += `<p>Number of items per page on the log page</p>`
+	html += `<select name="simple_history_pager_size">`
 	for _, v := range []int{5, 10, 15, 20, 25, 30, 40, 50, 75, 100} {
 		html += `<option value="` + itoa(v) + `"` + selected(s.PagerSize, v) + `>` + itoa(v) + `</option>`
 	}
-	html += `</select></div>`
-	html += `<div>Number of items per page on the dashboard`
-	html += ` <select name="simple_history_pager_size_dashboard">`
+	html += `</select>`
+	html += `<br><br><p>Number of items per page on the dashboard</p>`
+	html += `<select name="simple_history_pager_size_dashboard">`
 	for _, v := range []int{5, 10, 15, 20, 25, 30, 40, 50, 75, 100} {
 		html += `<option value="` + itoa(v) + `"` + selected(s.PagerSizeDashboard, v) + `>` + itoa(v) + `</option>`
 	}
-	html += `</select></div>`
-	html += `</div></div>`
+	html += `</select></td></tr>`
 
 	// Clear log
-	html += `<div class="sh-field">`
-	html += `<div class="sh-field-label">Clear log</div>`
-	html += `<div class="sh-field-input">`
+	html += `<tr><th scope="row">Clear log</th><td>`
 	html += `<p>Activity older than ` + itoa(s.RetentionDays) + ` days is automatically cleaned up to keep your database lean.</p>`
-	html += `</div></div>`
+	html += `</td></tr>`
 
-	html += `</div>` // section
+	html += `</tbody></table></div>` // close sh-SettingsCard
 
 	html += `<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Save Changes"></p>`
 	html += `</form></div>`
@@ -151,32 +161,35 @@ func SettingsPage(settingsFields string, s Settings, menuSlug string) string {
 func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsURL string, retDays int, menuSlug string) string {
 	html := pageCSS()
 
-	// Header bar
-	html += `<div class="sh-header">`
-	html += `<h1>` + shLogo() + ` Simple History</h1>`
-	html += `<div class="sh-header-links">`
-	html += `<a href="` + EscAttr(settingsURL) + `">Settings</a>`
-	html += `<span>History kept: ` + itoa(retDays) + ` days</span>`
-	html += `</div></div>`
+	// Header
+	html += `<header class="sh-PageHeader">`
+	html += `<div class="sh-PageHeader-titleGroup">`
+	html += `<h1 class="sh-PageHeader-title"><a href="admin?page=` + EscAttr(menuSlug) + `" class="sh-PageHeader-titleLink">` + shLogoSVG() + ` Simple History</a></h1>`
+	html += `<nav class="sh-PageHeader-settingsNav">`
+	html += `<a href="` + EscAttr(settingsURL) + `" class="sh-PageHeader-settingsIcon">`
+	html += `<span class="dashicons dashicons-admin-generic"></span> Settings</a>`
+	html += `<div class="sh-HeaderStatus"><ul class="sh-HeaderStatus-zone">`
+	html += `<li class="sh-HeaderStatus-item"><a href="` + EscAttr(settingsURL) + `" class="sh-HeaderStatus-item-inner">`
+	html += `<span class="dashicons dashicons-clock"></span> History kept: ` + itoa(retDays) + ` days</a></li>`
+	html += `</ul></div>`
+	html += `</nav></div></header>`
+
+	html += `<div class="SimpleHistoryWrap"><div class="wrap" style="margin-top:20px;">`
 
 	// Toolbar
-	html += `<div class="sh-toolbar">`
-	html += `<div class="sh-toolbar-left">`
-	html += `<span class="sh-event-count">` + itoa(total) + ` events</span>`
-	html += `</div>`
-	html += `<div class="sh-toolbar-right">`
+	html += `<div class="sh-Toolbar">`
+	html += `<span class="sh-Toolbar-count">` + itoa(total) + ` events</span>`
 	html += `<form method="post" style="margin:0;">`
 	html += `<input type="hidden" name="action" value="simple_history_clear_log">`
 	html += `<input type="hidden" name="_wpnonce" value="` + EscAttr(clearNonce) + `">`
-	html += `<button type="submit" class="sh-clear-btn" onclick="return confirm('Are you sure you want to clear the log? This cannot be undone.');">Clear log now</button>`
-	html += `</form>`
-	html += `</div></div>`
+	html += `<button type="submit" class="sh-ClearBtn" onclick="return confirm('Are you sure you want to clear the log? This cannot be undone.');">Clear log now</button>`
+	html += `</form></div>`
 
 	// Events list
-	html += `<div class="sh-events-list">`
+	html += `<ul class="SimpleHistoryLogitems">`
 
 	if len(entries) == 0 {
-		html += `<div class="sh-event"><div class="sh-event-content"><div class="sh-event-message">No events found.</div></div></div>`
+		html += `<li class="sh-EmptyState">No events found. When you or other users make changes, they will appear here.</li>`
 	}
 
 	lastDate := ""
@@ -185,7 +198,7 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 		if len(date) >= 10 {
 			day := date[:10]
 			if day != lastDate {
-				html += `<div class="sh-date-separator">` + EscHTML(day) + `</div>`
+				html += `<li class="sh-DateSeparator">` + EscHTML(day) + `</li>`
 				lastDate = day
 			}
 		}
@@ -203,28 +216,28 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 			message = FormatMessage(tmpl, e.Contexts)
 		}
 
-		initiator := initiatorName(e.Initiator)
+		userName := initiatorName(e.Initiator)
 		if e.UserLogin != "" {
-			initiator = EscHTML(e.UserLogin)
+			userName = EscHTML(e.UserLogin)
 		}
 
 		loggerLabel := loggerName(e.Logger)
 
-		html += `<div class="sh-event">`
-		html += `<div class="sh-event-avatar">` + avatarLetter(initiator) + `</div>`
-		html += `<div class="sh-event-content">`
-		html += `<div class="sh-event-header">`
-		html += `<span class="sh-user">` + initiator + `</span>`
+		html += `<li class="SimpleHistoryLogitem">`
+		html += `<div class="SimpleHistoryLogitem__senderImage">` + avatarLetter(userName) + `</div>`
+		html += `<div class="SimpleHistoryLogitem__secondcol">`
+		html += `<div class="SimpleHistoryLogitem__header">`
+		html += `<span class="sh-user">` + userName + `</span>`
 		html += ` <span class="sh-time">` + EscHTML(e.Date) + `</span>`
-		html += ` <span class="sh-logger">Using ` + EscHTML(loggerLabel) + `</span>`
+		html += ` <span class="sh-via">Using ` + EscHTML(loggerLabel) + `</span>`
 		html += `</div>`
-		html += `<div class="sh-event-message">` + message
-		html += `<span class="sh-event-level sh-level-` + EscAttr(e.Level) + `">` + EscHTML(e.Level) + `</span>`
+		html += `<div class="SimpleHistoryLogitem__text">` + message
+		html += ` <span class="sh-LogLevel sh-LogLevel--` + EscAttr(e.Level) + `">` + EscHTML(e.Level) + `</span>`
 		html += `</div>`
-		html += `</div></div>`
+		html += `</div></li>`
 	}
 
-	html += `</div>` // events-list
+	html += `</ul>`
 
 	// Pagination
 	totalPages := total / perPage
@@ -232,7 +245,7 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 		totalPages++
 	}
 	if totalPages > 1 {
-		html += `<div class="sh-pagination">`
+		html += `<div class="sh-Pagination">`
 		if page > 1 {
 			html += `<a href="?page=` + EscAttr(menuSlug) + `&paged=` + itoa(page-1) + `">Previous</a>`
 		}
@@ -243,6 +256,7 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 		html += `</div>`
 	}
 
+	html += `</div></div>`
 	return html
 }
 
@@ -304,7 +318,6 @@ func EventToJSON(e LogEntry) string {
 		message = FormatMessage(tmpl, e.Contexts)
 	}
 	b = append(b, JSONString(message)...)
-
 	b = append(b, `,"initiator":`...)
 	b = append(b, JSONString(e.Initiator)...)
 	b = append(b, `,"occasions":`...)
@@ -431,8 +444,4 @@ func avatarLetter(name string) string {
 		}
 	}
 	return string([]byte{name[0]})
-}
-
-func shLogo() string {
-	return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 }
