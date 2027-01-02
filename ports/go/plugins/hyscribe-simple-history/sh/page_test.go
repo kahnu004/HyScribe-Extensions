@@ -136,7 +136,7 @@ func TestSettingsLink(t *testing.T) {
 
 func TestSettingsPage(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page")
+	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page", "general")
 	if !strings.Contains(html, "Simple History") {
 		t.Fatalf("expected header title")
 	}
@@ -162,12 +162,42 @@ func TestSettingsPage(t *testing.T) {
 
 func TestSettingsPage_Tabs(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page")
+	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page", "general")
 	tabs := []string{"General", "Email Reports", "Message Control", "Failed login attempts", "Alerts", "Log Forwarding", "Privacy"}
 	for _, tab := range tabs {
 		if !strings.Contains(html, tab) {
 			t.Fatalf("expected settings tab %q in output", tab)
 		}
+	}
+	if !strings.Contains(html, "Retention period") {
+		t.Fatalf("expected retention period field in general tab")
+	}
+}
+
+func TestSettingsPage_EmailTab(t *testing.T) {
+	s := DefaultSettings()
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "email_reports")
+	if !strings.Contains(html, "Weekly email report") {
+		t.Fatalf("expected email reports content")
+	}
+}
+
+func TestSettingsPage_PrivacyTab(t *testing.T) {
+	s := DefaultSettings()
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "privacy")
+	if !strings.Contains(html, "IP anonymization") {
+		t.Fatalf("expected privacy content")
+	}
+	if !strings.Contains(html, "GDPR") {
+		t.Fatalf("expected GDPR info")
+	}
+}
+
+func TestSettingsPage_TeaserTab(t *testing.T) {
+	s := DefaultSettings()
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "alerts")
+	if !strings.Contains(html, "Get Premium") {
+		t.Fatalf("expected premium CTA in teaser tab")
 	}
 }
 

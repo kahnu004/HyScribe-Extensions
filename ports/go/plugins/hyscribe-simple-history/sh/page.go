@@ -269,24 +269,69 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 	return html
 }
 
-// SettingsPage renders the settings page matching the PHP plugin's General tab.
-func SettingsPage(settingsFields string, s Settings, menuSlug string) string {
-	settingsURL := "admin?page=" + menuSlug
+// SettingsPage renders the settings page with tab switching.
+func SettingsPage(settingsFields string, s Settings, menuSlug, activeTab string) string {
+	settingsURL := "admin?page=simple_history_settings_page"
 	html := pageHeader(menuSlug, settingsURL, s.RetentionDays, "settings")
 
-	// Tabs matching PHP plugin's 7 settings tabs
+	// Tab definitions matching PHP plugin
+	type tabDef struct{ id, label string }
+	tabs := []tabDef{
+		{"general", "General"},
+		{"email_reports", "Email Reports"},
+		{"message_control", "Message Control"},
+		{"failed_logins", "Failed login attempts"},
+		{"alerts", "Alerts"},
+		{"log_forwarding", "Log Forwarding"},
+		{"privacy", "Privacy &amp; Data"},
+	}
+
 	html += `<nav class="sh-SettingsTabs"><ul class="sh-SettingsTabs-tabs">`
-	html += `<li><a href="#" class="sh-SettingsTabs-link is-active">General</a></li>`
-	html += `<li><a href="#" class="sh-SettingsTabs-link">Email Reports</a></li>`
-	html += `<li><a href="#" class="sh-SettingsTabs-link">Message Control</a></li>`
-	html += `<li><a href="#" class="sh-SettingsTabs-link">Failed login attempts</a></li>`
-	html += `<li><a href="#" class="sh-SettingsTabs-link">Alerts</a></li>`
-	html += `<li><a href="#" class="sh-SettingsTabs-link">Log Forwarding</a></li>`
-	html += `<li><a href="#" class="sh-SettingsTabs-link">Privacy &amp; Data</a></li>`
+	for _, t := range tabs {
+		cls := "sh-SettingsTabs-link"
+		if t.id == activeTab {
+			cls += " is-active"
+		}
+		html += `<li><a href="` + EscAttr(settingsURL+"&tab="+t.id) + `" class="` + cls + `">` + t.label + `</a></li>`
+	}
 	html += `</ul></nav>`
 
-	// Form
-	html += `<div class="wrap" style="margin-top:20px;"><form method="post" action="options.php">`
+	html += `<div class="wrap" style="margin-top:20px;">`
+
+	switch activeTab {
+	case "general":
+		html += settingsTabGeneral(settingsFields, s)
+	case "email_reports":
+		html += settingsTabEmailReports()
+	case "message_control":
+		html += settingsTabTeaser("Message Control",
+			"Control which events are logged and which are ignored.",
+			"Fine-tune your activity log by choosing exactly which events to track. Hide noisy events and focus on what matters.",
+			[]string{"Per-logger message control", "Hide specific event types", "Custom log level filtering"})
+	case "failed_logins":
+		html += settingsTabTeaser("Failed Login Attempts",
+			"Track and analyze failed login attempts on your site.",
+			"See detailed information about failed login attempts, including IP addresses, usernames tried, and frequency.",
+			[]string{"Failed login analytics", "IP address tracking", "Login attempt limiting", "Automatic lockout"})
+	case "alerts":
+		html += settingsTabTeaser("Alerts",
+			"Get notified when important events happen on your site.",
+			"Set up email or Slack alerts for critical events like failed logins, plugin changes, or user modifications.",
+			[]string{"Email notifications", "Slack integration", "Custom alert rules", "Alert frequency control"})
+	case "log_forwarding":
+		html += settingsTabLogForwarding()
+	case "privacy":
+		html += settingsTabPrivacy(s)
+	default:
+		html += settingsTabGeneral(settingsFields, s)
+	}
+
+	html += `</div>`
+	return html
+}
+
+func settingsTabGeneral(settingsFields string, s Settings) string {
+	html := `<form method="post" action="options.php">`
 	html += settingsFields
 
 	html += `<div class="sh-SettingsCard">`
@@ -316,13 +361,84 @@ func SettingsPage(settingsFields string, s Settings, menuSlug string) string {
 	}
 	html += `</select></td></tr>`
 
+	html += `<tr><th scope="row">Retention period</th><td>`
+	html += `<p>Number of days to keep history entries before they are automatically removed.</p>`
+	html += `<select name="simple_history_retention_days">`
+	for _, v := range []int{7, 14, 30, 60, 90, 120, 180, 365} {
+		html += `<option value="` + itoa(v) + `"` + selected(s.RetentionDays, v) + `>` + itoa(v) + ` days</option>`
+	}
+	html += `</select>`
+	html += `</td></tr>`
+
 	html += `<tr><th scope="row">Clear log</th><td>`
 	html += `<p>Activity older than ` + itoa(s.RetentionDays) + ` days is automatically cleaned up to keep your database lean.</p>`
 	html += `</td></tr>`
 
 	html += `</tbody></table></div>`
 	html += `<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Save Changes"></p>`
-	html += `</form></div>`
+	html += `</form>`
+	return html
+}
+
+func settingsTabEmailReports() string {
+	html := `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-email"></span> Email Reports</h2>`
+	html += `<table class="form-table"><tbody>`
+	html += `<tr><th scope="row">Weekly email report</th><td>`
+	html += `<p>Get a summary of your site's activity by email every week, so you know what changed even when you are not logged in.</p>`
+	html += `<p>A summary of the past week is sent every Monday.</p>`
+	html += `<p><em>Email report configuration requires the Simple History Premium add-on.</em></p>`
+	html += `</td></tr>`
+	html += `</tbody></table></div>`
+	return html
+}
+
+func settingsTabTeaser(title, subtitle, description string, features []string) string {
+	html := `<div class="sh-SettingsCard" style="text-align:center;padding:40px;">`
+	html += `<h2>` + EscHTML(title) + `</h2>`
+	html += `<p style="font-size:16px;color:#646970;max-width:600px;margin:16px auto;">` + EscHTML(subtitle) + `</p>`
+	html += `<p style="color:#646970;max-width:600px;margin:0 auto 24px;">` + EscHTML(description) + `</p>`
+	html += `<ul style="list-style:none;padding:0;max-width:400px;margin:24px auto;text-align:left;">`
+	for _, f := range features {
+		html += `<li style="padding:8px 0;"><span class="dashicons dashicons-yes-alt" style="color:#3f9349;"></span> ` + EscHTML(f) + `</li>`
+	}
+	html += `</ul>`
+	html += `<p><a href="https://simple-history.com/add-ons/" target="_blank" rel="noopener" class="button button-primary">Get Premium</a></p>`
+	html += `</div>`
+	return html
+}
+
+func settingsTabLogForwarding() string {
+	html := `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-migrate"></span> Log Forwarding</h2>`
+	html += `<p>Forward your event log to external services for long-term storage, analysis, or compliance.</p>`
+	html += `<table class="form-table"><tbody>`
+	html += `<tr><th scope="row">File channel</th><td>`
+	html += `<p>Write log events to a file on the server. Useful for integration with log aggregation tools.</p>`
+	html += `<p><em>Log forwarding configuration requires the Simple History Premium add-on for advanced channels (Slack, webhook, syslog).</em></p>`
+	html += `</td></tr>`
+	html += `</tbody></table></div>`
+	return html
+}
+
+func settingsTabPrivacy(s Settings) string {
+	html := `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-shield"></span> Privacy &amp; Data</h2>`
+	html += `<table class="form-table"><tbody>`
+	html += `<tr><th scope="row">Data retention</th><td>`
+	html += `<p>Events are automatically removed after <strong>` + itoa(s.RetentionDays) + ` days</strong>. You can change this in the General tab.</p>`
+	html += `</td></tr>`
+	html += `<tr><th scope="row">IP anonymization</th><td>`
+	html += `<p>IP addresses are automatically anonymized by removing the last octet (e.g., 192.168.1.0). This helps comply with privacy regulations like GDPR.</p>`
+	html += `</td></tr>`
+	html += `<tr><th scope="row">GDPR compliance</th><td>`
+	html += `<p>Simple History integrates with WordPress's built-in privacy tools:</p>`
+	html += `<ul style="list-style:disc;padding-left:20px;">`
+	html += `<li><strong>Personal Data Export</strong>: When a user requests their personal data, their activity log entries are included in the export.</li>`
+	html += `<li><strong>Personal Data Erasure</strong>: When a user requests data erasure, their activity log entries are removed.</li>`
+	html += `</ul>`
+	html += `</td></tr>`
+	html += `</tbody></table></div>`
 	return html
 }
 

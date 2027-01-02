@@ -203,6 +203,7 @@ func register() error {
 		func() error { return hs.RegisterSetting(settingsGroup, optMenuPageLocation, cbSanitize) },
 		func() error { return hs.RegisterSetting(settingsGroup, optPagerSize, cbSanitize) },
 		func() error { return hs.RegisterSetting(settingsGroup, optPagerSizeDash, cbSanitize) },
+		func() error { return hs.RegisterSetting(settingsGroup, optRetentionDays, cbSanitize) },
 
 		// Plugin action links
 		func() error {
@@ -425,13 +426,16 @@ func logEvent(logger, level, message string, contexts []sh.Context) {
 	if userID > 0 {
 		uid := intStr64(userID)
 		contexts = append(contexts, sh.Context{Key: "_user_id", Value: uid})
-		login := hostText("get_user_field", hs.Text("user_login"), hs.Int(userID))
-		if login != "" {
-			contexts = append(contexts, sh.Context{Key: "_user_login", Value: login})
-		}
-		email := hostText("get_user_field", hs.Text("user_email"), hs.Int(userID))
-		if email != "" {
-			contexts = append(contexts, sh.Context{Key: "_user_email", Value: email})
+		// Query the users table directly for login and email
+		uSQL := "SELECT user_login, user_email FROM " + hs.Table("users") + " WHERE ID = " + uid
+		uRows, _, _ := hs.QueryNoArgs(uSQL)
+		if len(uRows) > 0 {
+			if v := uRows[0]["user_login"]; v != "" {
+				contexts = append(contexts, sh.Context{Key: "_user_login", Value: v})
+			}
+			if v := uRows[0]["user_email"]; v != "" {
+				contexts = append(contexts, sh.Context{Key: "_user_email", Value: v})
+			}
 		}
 	}
 
@@ -504,7 +508,12 @@ func queryEvents(q sh.LogQuery) sh.LogResult {
 			Occasions: 1,
 		}
 
-		ctxRows, _, _ := hs.Query(sh.SelectContextsSQL(contextsTable), hs.Int(int64(atoi(entry.ID))))
+		// Use QueryNoArgs with the ID embedded directly: the ID is an integer
+		// from the database so it is safe to embed. Bound-param SELECT may not
+		// be served on all runtime versions.
+		eid := intStr64(int64(atoi(entry.ID)))
+		ctxSQL := "SELECT context_key, value FROM " + contextsTable + " WHERE history_id = " + eid
+		ctxRows, _, _ := hs.QueryNoArgs(ctxSQL)
 		for _, cr := range ctxRows {
 			entry.Contexts = append(entry.Contexts, sh.Context{Key: cr["context_key"], Value: cr["value"]})
 			if cr["context_key"] == "_user_id" {
@@ -521,15 +530,17 @@ func queryEvents(q sh.LogQuery) sh.LogResult {
 			}
 		}
 
-		// Look up user login and email from the user ID if not in context
+		// For events without stored login, query the users table directly
 		if entry.UserID != "" && entry.UserLogin == "" {
-			login := hostText("get_user_field", hs.Text("user_login"), hs.Int(int64(atoi(entry.UserID))))
-			if login != "" {
-				entry.UserLogin = login
-			}
-			email := hostText("get_user_field", hs.Text("user_email"), hs.Int(int64(atoi(entry.UserID))))
-			if email != "" {
-				entry.UserEmail = email
+			uSQL := "SELECT user_login, user_email FROM " + hs.Table("users") + " WHERE ID = " + intStr64(int64(atoi(entry.UserID)))
+			uRows, _, _ := hs.QueryNoArgs(uSQL)
+			if len(uRows) > 0 {
+				if v := uRows[0]["user_login"]; v != "" {
+					entry.UserLogin = v
+				}
+				if v := uRows[0]["user_email"]; v != "" {
+					entry.UserEmail = v
+				}
 			}
 		}
 
@@ -616,7 +627,12 @@ func loadSettingsPage([]hs.Value) (hs.Value, error) {
 func settingsPage([]hs.Value) (hs.Value, error) {
 	s := loadSettings()
 	settingsFields := hs.SettingsFields(settingsGroup)
-	html := sh.SettingsPage(settingsFields, s, menuPageSlug)
+	uri := hs.Server("REQUEST_URI")
+	tab := extractQueryParam(uri, "tab")
+	if tab == "" {
+		tab = "general"
+	}
+	html := sh.SettingsPage(settingsFields, s, menuPageSlug, tab)
 	return hs.Text(html), nil
 }
 
