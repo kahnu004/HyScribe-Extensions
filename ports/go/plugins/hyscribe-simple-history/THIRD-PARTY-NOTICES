@@ -1,0 +1,18 @@
+This package is a port of Simple History 5.39.1 for HyScribe.
+
+Simple History
+Copyright 2015 Par Thernstrom
+License: GPL-2.0-or-later
+https://wordpress.org/plugins/simple-history/
+
+The readme.txt header says: "License: GPLv2 or later"
+The index.php header says: "License: GPL2"
+The index.php copyright notice says:
+  "This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License, version 2, as
+   published by the Free Software Foundation."
+
+Per the porting rules, a readme that says "GPLv2 or later" counts as
+GPL-2.0-or-later, which is compatible with AGPL-3.0-or-later.
+
+No files from the original archive are shipped in this package.

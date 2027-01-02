@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[extension]
+kind = "plugin"
+id = "hyscribe-simple-history"
+version = "5.39.1"
+sdk = "0.9"
+replaces = "simple-history/index.php"
+replaces_versions = "=5.39.1"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Simple History"
+description = "Drop-in port for Simple History. Tracks changes and user activities on your site: posts, users, plugins, settings, comments, terms, and media."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = [
+    "simple_history_db_version",
+    "simple_history_pager_size",
+    "simple_history_pager_size_dashboard",
+    "simple_history_rss_secret",
+    "simple_history_enable_rss_feed",
+    "simple_history_show_on_dashboard",
+    "simple_history_show_as_page",
+    "simple_history_show_in_admin_bar",
+    "simple_history_retention_days",
+    "simple_history_install_date_gmt",
+    "simple_history_total_logged_events_count",
+]
+
+[hooks]
+actions = [
+    "load-toplevel_page_simple_history_page",
+    "load-simple-history_page_simple_history_settings_page",
+    "transition_post_status",
+    "delete_post",
+    "wp_login",
+    "wp_logout",
+    "wp_login_failed",
+    "activated_plugin",
+    "deactivated_plugin",
+    "updated_option",
+    "transition_comment_status",
+    "delete_comment",
+    "created_term",
+    "delete_term",
+    "edited_term",
+    "add_attachment",
+    "delete_attachment",
+    "simple_history/maybe_purge_db",
+]
+filters = [
+    "plugin_action_links_simple-history/index.php",
+]
+
+[database]
+own = ["simple_history", "simple_history_contexts"]
+
+[rest]
+namespaces = ["simple-history/v1"]
+
+[request]
+client = true
+
+[admin]
+dashboard_widgets = ["simple_history_dashboard_widget"]
