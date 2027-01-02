@@ -1,0 +1,14 @@
+key	value
+simple_history_db_version	10
+simple_history_show_on_dashboard	1
+simple_history_show_as_page	1
+simple_history_show_in_admin_bar	1
+simple_history_menu_page_location	top
+simple_history_pager_size	20
+simple_history_pager_size_dashboard	5
+simple_history_retention_days	60
+simple_history_enable_rss_feed	0
+simple_history_detective_mode_enabled	0
+simple_history_experimental_features_enabled	0
+simple_history_reactions_enabled	1
+simple_history_welcome_message_seen	seen

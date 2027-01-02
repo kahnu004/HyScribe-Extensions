@@ -15,4 +15,42 @@ The index.php copyright notice says:
 Per the porting rules, a readme that says "GPLv2 or later" counts as
 GPL-2.0-or-later, which is compatible with AGPL-3.0-or-later.
 
-No files from the original archive are shipped in this package.
+The following files from the original Simple History 5.39.1 archive are
+shipped in this package under public/:
+
+  CSS:
+    css/variables.css
+    css/styles.css
+    css/icons.css
+    css/utility-classes.css
+    css/github-markdown.css
+    css/simple-history-insights-sidebar.css
+    css/simple-history-stats.css
+    css/simple-history-logo-icon.svg
+    css/simple-history-logo.png
+    css/icons/*.svg (67 icon files)
+
+  JavaScript:
+    js/chart.4.4.8.min.js (Chart.js, MIT License)
+    js/scripts.js
+    js/simple-history-insights-sidebar.js
+    js/simple-history-stats.js
+
+  Images:
+    assets/images/black-week.svg
+    assets/images/email-reports-badge.svg
+    assets/images/oderland-logo.svg
+    assets/images/user-card-premium-details.png
+    assets/images/user-card-with-premium-context.png
+    assets/images/user-card-with-premium.png
+    assets/images/user-card-without-premium-context.png
+    assets/images/user-card-without-premium.png
+    assets/images/woocommerce-logger-product-edit.png
+
+All files listed above are from the original Simple History plugin and are
+distributed under GPL-2.0-or-later unless noted otherwise.
+
+Chart.js (js/chart.4.4.8.min.js)
+Copyright 2024 Chart.js Contributors
+License: MIT
+https://www.chartjs.org/

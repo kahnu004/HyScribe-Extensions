@@ -27,6 +27,7 @@ them in a log page, dashboard widget, and REST API.
   log taxonomy term changes
 - **Media logger**: `add_attachment` and `delete_attachment` hooks log media
   uploads and deletions
+- **Theme logger**: `switch_theme` hook logs theme switches
 - **Self logger**: logs when the log is cleared
 - **Admin page**: top-level "Simple History" menu with server-rendered event
   log table, pagination, and "Clear log" button
@@ -48,7 +49,8 @@ them in a log page, dashboard widget, and REST API.
 - RSS feed
 - Weekly email reports
 - WP-CLI commands
-- Theme logger (switch, install, update, delete, customizer)
+- Theme logger: install, update, delete, and customizer changes (theme
+  switching IS ported via the `switch_theme` hook)
 - Core updates logger
 - File edits logger
 - Menu logger

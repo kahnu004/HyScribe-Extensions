@@ -1,0 +1,26 @@
+logger	key	template
+SimplePostLogger	post_created	Created {post_type} "{post_title}"
+SimplePostLogger	post_updated	Updated {post_type} "{post_title}"
+SimplePostLogger	post_trashed	Moved {post_type} "{post_title}" to the trash
+SimplePostLogger	post_deleted	Deleted {post_type} "{post_title}"
+SimplePostLogger	post_restored	Restored {post_type} "{post_title}" from the trash
+SimpleUserLogger	user_logged_in	Logged in
+SimpleUserLogger	user_logged_out	Logged out
+SimpleUserLogger	user_login_failed	Failed to login with username "{login_user_login}" (incorrect password)
+SimpleUserLogger	user_unknown_login_failed	Failed to login with username "{failed_login_username}" (username does not exist)
+SimplePluginLogger	plugin_activated	Activated plugin "{plugin_name}"
+SimplePluginLogger	plugin_deactivated	Deactivated plugin "{plugin_name}"
+SimpleOptionsLogger	option_updated	Updated option "{option}"
+SimpleCommentsLogger	comment_status_approve	Approved a comment on "{comment_post_title}"
+SimpleCommentsLogger	comment_status_hold	Unapproved a comment on "{comment_post_title}"
+SimpleCommentsLogger	comment_status_spam	Marked a comment on "{comment_post_title}" as spam
+SimpleCommentsLogger	comment_status_trash	Trashed a comment on "{comment_post_title}"
+SimpleCommentsLogger	comment_untrashed	Restored a comment on "{comment_post_title}" from the trash
+SimpleCommentsLogger	comment_deleted	Deleted a comment on "{comment_post_title}"
+SimpleCategoriesLogger	created_term	Created {term_taxonomy} "{term_name}"
+SimpleCategoriesLogger	edited_term	Edited {term_taxonomy} "{term_name}"
+SimpleCategoriesLogger	deleted_term	Deleted {term_taxonomy} "{term_name}"
+SimpleMediaLogger	attachment_created	Uploaded "{attachment_title}"
+SimpleMediaLogger	attachment_deleted	Deleted "{attachment_title}"
+SimpleThemeLogger	theme_switched	Switched theme to "{new_theme}" from "{old_theme}"
+SimpleHistoryLogger	cleared_log	Cleared the log

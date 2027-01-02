@@ -63,11 +63,25 @@ func FuzzFormatMessage(f *testing.F) {
 			ctx = []Context{{Key: key, Value: val}}
 		}
 		out := FormatMessage(msg, ctx)
-		// Must not contain unescaped < from values
-		if key != "" && val != "" {
-			for i := 0; i < len(out); i++ {
-				if out[i] == '<' && val[0] == '<' {
-					t.Fatalf("FormatMessage left unescaped '<' from value: %s", out)
+		// If the message has a placeholder for key and the value contains <,
+		// the output must have it escaped.
+		placeholder := "{" + key + "}"
+		if key != "" && val != "" && len(val) > 0 && val[0] == '<' {
+			for i := 0; i < len(msg)-len(placeholder)+1; i++ {
+				if msg[i:i+len(placeholder)] == placeholder {
+					// The value was substituted; check that < is escaped.
+					escaped := EscHTML(val)
+					found := false
+					for j := 0; j <= len(out)-len(escaped); j++ {
+						if out[j:j+len(escaped)] == escaped {
+							found = true
+							break
+						}
+					}
+					if !found {
+						t.Fatalf("FormatMessage did not escape value %q in output: %s", val, out)
+					}
+					break
 				}
 			}
 		}
