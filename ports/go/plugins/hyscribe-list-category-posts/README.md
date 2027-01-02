@@ -39,6 +39,9 @@ sponsored or supported by Fernando Briano.
 
 - **Activation**: Sets the default `numberposts` option to 10.
 
+- **Fuzz targets**: `FuzzParseAtts`, `FuzzParseJSONObject`, `FuzzTrimExcerpt`,
+  `FuzzBuildQueryArgs`, `FuzzEscHTML`, `FuzzStripShortcodes`, `FuzzStripAllTags`.
+
 - **Plugin row meta**: Adds "How to use" link to the plugin's row on the
   Plugins page.
 
