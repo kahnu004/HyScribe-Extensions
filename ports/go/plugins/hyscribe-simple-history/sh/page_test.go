@@ -197,19 +197,81 @@ func TestSettingsPage_EmailTab(t *testing.T) {
 func TestSettingsPage_PrivacyTab(t *testing.T) {
 	s := DefaultSettings()
 	html := SettingsPage("", s, "simple_history_admin_menu_page", "privacy")
-	if !strings.Contains(html, "IP anonymization") {
-		t.Fatalf("expected privacy content")
+	if !strings.Contains(html, "Compliance") {
+		t.Fatalf("expected compliance heading")
 	}
-	if !strings.Contains(html, "GDPR") {
-		t.Fatalf("expected GDPR info")
+	if !strings.Contains(html, "personal-data tools") {
+		t.Fatalf("expected personal data info")
+	}
+	if !strings.Contains(html, "erasure") {
+		t.Fatalf("expected erasure info")
 	}
 }
 
-func TestSettingsPage_TeaserTab(t *testing.T) {
+func TestSettingsPage_MessageControl(t *testing.T) {
+	s := DefaultSettings()
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "message_control")
+	if !strings.Contains(html, "Message Control") {
+		t.Fatalf("expected Message Control heading")
+	}
+	if !strings.Contains(html, "User Logger") {
+		t.Fatalf("expected logger table preview")
+	}
+	if !strings.Contains(html, "Upgrade to Premium") {
+		t.Fatalf("expected premium upgrade link")
+	}
+}
+
+func TestSettingsPage_FailedLogins(t *testing.T) {
+	s := DefaultSettings()
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "failed_logins")
+	if !strings.Contains(html, "Failed Login Attempts") {
+		t.Fatalf("expected heading")
+	}
+	if !strings.Contains(html, "Existing users") {
+		t.Fatalf("expected existing users section")
+	}
+	if !strings.Contains(html, "Non-existing users") {
+		t.Fatalf("expected non-existing users section")
+	}
+	if !strings.Contains(html, "Combine attempts") {
+		t.Fatalf("expected combine attempts section")
+	}
+}
+
+func TestSettingsPage_Alerts(t *testing.T) {
 	s := DefaultSettings()
 	html := SettingsPage("", s, "simple_history_admin_menu_page", "alerts")
-	if !strings.Contains(html, "Get Premium") {
-		t.Fatalf("expected premium CTA in teaser tab")
+	if !strings.Contains(html, "Destinations") {
+		t.Fatalf("expected destinations section")
+	}
+	if !strings.Contains(html, "Slack") {
+		t.Fatalf("expected Slack destination")
+	}
+	if !strings.Contains(html, "Security Alerts") {
+		t.Fatalf("expected presets section")
+	}
+}
+
+func TestSettingsPage_LogForwarding(t *testing.T) {
+	s := DefaultSettings()
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "log_forwarding")
+	if !strings.Contains(html, "Syslog") {
+		t.Fatalf("expected syslog teaser")
+	}
+	if !strings.Contains(html, "Remote Database") {
+		t.Fatalf("expected remote database teaser")
+	}
+}
+
+func TestSettingsPage_Licences(t *testing.T) {
+	s := DefaultSettings()
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "licences")
+	if !strings.Contains(html, "License information") {
+		t.Fatalf("expected licence heading")
+	}
+	if !strings.Contains(html, "My orders") {
+		t.Fatalf("expected billing links")
 	}
 }
 

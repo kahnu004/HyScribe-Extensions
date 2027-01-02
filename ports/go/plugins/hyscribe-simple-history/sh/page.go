@@ -308,20 +308,11 @@ func SettingsPage(settingsFields string, s Settings, menuSlug, activeTab string)
 	case "email_reports":
 		html += settingsTabEmailReports(settingsFields, s)
 	case "message_control":
-		html += settingsTabTeaser("Message Control",
-			"Control which events are logged and which are ignored.",
-			"Fine-tune your activity log by choosing exactly which events to track. Hide noisy events and focus on what matters.",
-			[]string{"Per-logger message control", "Hide specific event types", "Custom log level filtering"})
+		html += settingsTabMessageControl()
 	case "failed_logins":
-		html += settingsTabTeaser("Failed Login Attempts",
-			"Track and analyze failed login attempts on your site.",
-			"See detailed information about failed login attempts, including IP addresses, usernames tried, and frequency.",
-			[]string{"Failed login analytics", "IP address tracking", "Login attempt limiting", "Automatic lockout"})
+		html += settingsTabFailedLogins()
 	case "alerts":
-		html += settingsTabTeaser("Alerts",
-			"Get notified when important events happen on your site.",
-			"Set up email or Slack alerts for critical events like failed logins, plugin changes, or user modifications.",
-			[]string{"Email notifications", "Slack integration", "Custom alert rules", "Alert frequency control"})
+		html += settingsTabAlerts()
 	case "log_forwarding":
 		html += settingsTabLogForwarding()
 	case "privacy":
@@ -429,65 +420,230 @@ func settingsTabEmailReports(settingsFields string, s Settings) string {
 	return html
 }
 
-func settingsTabTeaser(title, subtitle, description string, features []string) string {
-	html := `<div class="sh-SettingsCard" style="text-align:center;padding:40px;">`
-	html += `<h2>` + EscHTML(title) + `</h2>`
-	html += `<p style="font-size:16px;color:#646970;max-width:600px;margin:16px auto;">` + EscHTML(subtitle) + `</p>`
-	html += `<p style="color:#646970;max-width:600px;margin:0 auto 24px;">` + EscHTML(description) + `</p>`
-	html += `<ul style="list-style:none;padding:0;max-width:400px;margin:24px auto;text-align:left;">`
-	for _, f := range features {
-		html += `<li style="padding:8px 0;"><span class="dashicons dashicons-yes-alt" style="color:#3f9349;"></span> ` + EscHTML(f) + `</li>`
-	}
-	html += `</ul>`
-	html += `<p><a href="https://simple-history.com/add-ons/" target="_blank" rel="noopener" class="button button-primary">Get Premium</a></p>`
+// premiumBanner renders a premium feature banner matching the PHP plugin.
+func premiumBanner(icon, title, body, campaign string) string {
+	html := `<div class="sh-SettingsCard" style="background:#f0f6fc;border-color:#72aee6;margin-bottom:20px;">`
+	html += `<div style="display:flex;align-items:flex-start;gap:12px;">`
+	html += `<span class="dashicons ` + EscAttr(icon) + `" style="font-size:24px;color:#2271b1;margin-top:2px;"></span>`
+	html += `<div><strong>` + title + ` <span style="background:#2271b1;color:#fff;padding:1px 8px;border-radius:3px;font-size:11px;vertical-align:middle;">Premium</span></strong>`
+	html += `<p style="margin:6px 0 8px;color:#1d2327;">` + body + `</p>`
+	html += `<a href="https://simple-history.com/add-ons/premium/?utm_source=wpadmin&amp;utm_campaign=` + EscAttr(campaign) + `" target="_blank" rel="noopener" style="color:#2271b1;font-weight:500;">Upgrade to Premium &rarr;</a>`
+	html += `</div></div></div>`
+	return html
+}
+
+// premiumCTA renders the bottom upgrade call-to-action.
+func premiumCTA(title, body, campaign string) string {
+	html := `<div class="sh-SettingsCard" style="text-align:center;padding:32px;margin-top:24px;">`
+	html += `<h3>` + EscHTML(title) + ` <span style="background:#2271b1;color:#fff;padding:1px 8px;border-radius:3px;font-size:11px;vertical-align:middle;">Premium</span></h3>`
+	html += `<p style="color:#646970;max-width:500px;margin:8px auto 16px;">` + EscHTML(body) + `</p>`
+	html += `<a href="https://simple-history.com/add-ons/premium/?utm_source=wpadmin&amp;utm_campaign=` + EscAttr(campaign) + `" target="_blank" rel="noopener" class="button button-primary">` + EscHTML(title) + ` &rarr;</a>`
 	html += `</div>`
+	return html
+}
+
+func settingsTabMessageControl() string {
+	html := `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-filter"></span> Message Control</h2>`
+	html += `<p>Control which events are logged by enabling or disabling individual loggers. Reduce noise and focus on what matters most to you.</p>`
+	html += `</div>`
+
+	html += premiumBanner("dashicons-filter", "Control what gets logged",
+		"Enable or disable loggers to focus on the events that matter most. Reduce database size and keep your log clean.",
+		"message_control_preview_banner")
+
+	// Inert preview of logger table
+	html += `<div class="sh-SettingsCard" style="opacity:0.6;pointer-events:none;">`
+	html += `<p><strong>12 enabled</strong> loggers. <strong>2 disabled</strong> loggers.</p>`
+	html += `<table class="widefat striped"><thead><tr><th>Logger</th><th style="width:100px;">Status</th></tr></thead><tbody>`
+	loggers := [][3]string{
+		{"User Logger", "Logs user logins, logouts, and profile changes", "Enabled"},
+		{"Post Logger", "Logs post and page create, update, delete", "Enabled"},
+		{"Plugin Logger", "Logs plugin activations and deactivations", "Enabled"},
+		{"Theme Logger", "Logs theme switches and customizer changes", "Enabled"},
+		{"Media Logger", "Logs media uploads and deletions", "Disabled"},
+		{"Options Logger", "Logs changes to WordPress options", "Enabled"},
+		{"Comments Logger", "Logs comment status changes and deletions", "Disabled"},
+	}
+	for _, l := range loggers {
+		status := `<span style="color:#3f9349;">&#10003; ` + l[2] + `</span>`
+		if l[2] == "Disabled" {
+			status = `<span style="color:#646970;">&minus; ` + l[2] + `</span>`
+		}
+		html += `<tr><td><strong>` + l[0] + `</strong><br><span style="color:#646970;font-size:12px;">` + l[1] + `</span></td><td>` + status + `</td></tr>`
+	}
+	html += `</tbody></table></div>`
+
+	html += premiumCTA("Unlock Message Control",
+		"Enable or disable individual loggers to control exactly what events are recorded in your activity log.",
+		"message_control_settings_teaser")
+	return html
+}
+
+func settingsTabFailedLogins() string {
+	html := `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-lock"></span> Failed Login Attempts</h2>`
+	html += `<p>Control how failed login attempts are logged. Reduce log noise from brute force attacks while still catching important security events.</p>`
+	html += `</div>`
+
+	html += premiumBanner("dashicons-shield", "Smart login attempt logging",
+		"Stop your log from being flooded by brute force attacks. Configure intelligent limits for failed login logging.",
+		"failed_logins_preview_banner")
+
+	// Inert preview form
+	html += `<div class="sh-SettingsCard" style="opacity:0.6;pointer-events:none;">`
+	html += `<table class="form-table"><tbody>`
+
+	html += `<tr><th scope="row">Existing users</th><td>`
+	html += `<p style="margin-top:0;">Failed login attempts to existing users</p>`
+	html += `<label><input type="radio" disabled checked> Log all attempts (default behavior)</label><br>`
+	html += `<label><input type="radio" disabled> Don't log</label><br>`
+	html += `<label><input type="radio" disabled> Stop logging after 5 consecutive failed attempts</label>`
+	html += `</td></tr>`
+
+	html += `<tr><th scope="row">Non-existing users</th><td>`
+	html += `<p style="margin-top:0;">Failed login attempts to non-existing users</p>`
+	html += `<label><input type="radio" disabled> Log all attempts (default behavior)</label><br>`
+	html += `<label><input type="radio" disabled> Don't log</label><br>`
+	html += `<label><input type="radio" disabled checked> Stop logging after 5 consecutive failed attempts</label>`
+	html += `</td></tr>`
+
+	html += `<tr><th scope="row">Combine attempts</th><td>`
+	html += `<p style="margin-top:0;">If both existing users and non-existing users are set to stop logging after 5 consecutive failed attempts, enabling this setting means that the count will be combined for both existing and non-existing users.</p>`
+	html += `<label><input type="checkbox" disabled checked> Combine consecutive failed attempts</label>`
+	html += `</td></tr>`
+
+	html += `</tbody></table>`
+	html += `<p><button type="button" class="button button-primary" disabled>Save Changes</button></p>`
+	html += `</div>`
+
+	html += premiumCTA("Unlock Failed Login Controls",
+		"Prevent log flooding from brute force attacks with smart controls for failed login attempt logging.",
+		"failed_logins_settings_teaser")
+	return html
+}
+
+func settingsTabAlerts() string {
+	html := `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-bell"></span> Alerts</h2>`
+	html += `<p>Get notified when important events happen on your site.</p>`
+	html += `</div>`
+
+	html += premiumBanner("dashicons-bell", "Get notified when it matters",
+		"Receive instant alerts via Email, Slack, Discord, or Telegram when critical events happen on your site.",
+		"alerts_preview_banner")
+
+	// Destinations preview
+	html += `<div class="sh-SettingsCard" style="opacity:0.6;pointer-events:none;">`
+	html += `<h3><span class="dashicons dashicons-migrate" style="color:#646970;"></span> Destinations</h3>`
+	html += `<p style="color:#646970;">Configure where your alerts will be sent. Add multiple destinations and reuse them across different alert rules.</p>`
+
+	dests := [][3]string{
+		{"Email", "dashicons-email", "Configure email recipients for alerts"},
+		{"Slack", "dashicons-format-chat", "Configure Slack webhooks for alerts"},
+		{"Discord", "dashicons-games", "Configure Discord webhooks for alerts"},
+		{"Telegram", "dashicons-admin-site-alt3", "Configure Telegram bot for alerts"},
+	}
+	for _, d := range dests {
+		html += `<div style="border:1px solid #e5e5e5;border-radius:4px;padding:16px;margin-bottom:12px;">`
+		html += `<h4 style="margin:0 0 4px;"><span class="dashicons ` + d[1] + `" style="color:#646970;margin-right:4px;"></span> ` + d[0] + `</h4>`
+		html += `<p style="color:#646970;margin:0 0 8px;">` + d[2] + `</p>`
+		html += `<button type="button" class="button" disabled>+ Add ` + d[0] + `</button>`
+		html += `</div>`
+	}
+	html += `</div>`
+
+	// Presets preview
+	html += `<div class="sh-SettingsCard" style="opacity:0.6;pointer-events:none;">`
+	html += `<h3><span class="dashicons dashicons-star-filled" style="color:#646970;"></span> Presets</h3>`
+	html += `<p style="color:#646970;">Get started quickly with pre-configured alert rules for common scenarios.</p>`
+	presets := [][2]string{
+		{"Security Alerts", "New, edited &amp; deleted users, role changes, password resets, theme &amp; plugin file edits"},
+		{"Content Changes", "New, edited &amp; deleted posts and pages, media changes"},
+		{"WordPress &amp; Plugin Updates", "Core, plugin &amp; theme installs, updates, activations"},
+	}
+	for _, p := range presets {
+		html += `<div style="border:1px solid #e5e5e5;border-radius:4px;padding:16px;margin-bottom:12px;">`
+		html += `<h4 style="margin:0 0 4px;"><span class="dashicons dashicons-shield" style="color:#646970;margin-right:4px;"></span> ` + p[0] + `</h4>`
+		html += `<p style="color:#646970;margin:0;">` + p[1] + `</p>`
+		html += `</div>`
+	}
+	html += `</div>`
+
+	html += premiumCTA("Unlock Alerts &amp; Notifications",
+		"Get instant notifications via Email, Slack, Discord, or Telegram when important events happen.",
+		"alerts_settings_teaser")
 	return html
 }
 
 func settingsTabLogForwarding() string {
 	html := `<div class="sh-SettingsCard">`
 	html += `<h2><span class="dashicons dashicons-migrate"></span> Log Forwarding</h2>`
-	html += `<p>Forward your event log to external services for long-term storage, analysis, or compliance.</p>`
+	html += `<p>Store events outside the WordPress database for backup, monitoring, or compliance.</p>`
+	html += `<p style="background:#e7f5fe;padding:8px 12px;border-radius:4px;color:#0a4b78;font-size:13px;"><span class="dashicons dashicons-info" style="font-size:14px;width:14px;height:14px;"></span> Log Forwarding is a beta feature. Share feedback at contact@simple-history.com</p>`
+	html += `</div>`
+
+	// Syslog teaser
+	html += `<div class="sh-SettingsCard" style="opacity:0.6;pointer-events:none;">`
+	html += `<h3>Syslog <span style="background:#2271b1;color:#fff;padding:1px 8px;border-radius:3px;font-size:11px;">Premium</span></h3>`
+	html += `<p style="color:#646970;">Stream events to syslog for centralized monitoring and SIEM integration.</p>`
 	html += `<table class="form-table"><tbody>`
-	html += `<tr><th scope="row">File channel</th><td>`
-	html += `<p>Write log events to a file on the server. Useful for integration with log aggregation tools.</p>`
-	html += `<p><em>Log forwarding configuration requires the Simple History Premium add-on for advanced channels (Slack, webhook, syslog).</em></p>`
+	html += `<tr><th>Status</th><td><label><input type="checkbox" disabled> Enable Syslog forwarding</label></td></tr>`
+	html += `<tr><th>Mode</th><td>`
+	html += `<label><input type="radio" disabled checked> Local syslog</label> <span style="color:#646970;">Writes to this server's system log</span><br>`
+	html += `<label><input type="radio" disabled> Remote syslog (UDP)</label> <span style="color:#646970;">Fastest, no delivery confirmation</span><br>`
+	html += `<label><input type="radio" disabled> Remote syslog (TCP)</label> <span style="color:#646970;">Reliable, confirms delivery</span>`
 	html += `</td></tr>`
+	html += `<tr><th>Server</th><td><input type="text" disabled placeholder="syslog.example.com" style="width:200px;"> Port: <input type="number" disabled value="514" style="width:70px;"> Timeout: <input type="number" disabled value="5" style="width:60px;"> sec</td></tr>`
 	html += `</tbody></table></div>`
+
+	// Remote Database teaser
+	html += `<div class="sh-SettingsCard" style="opacity:0.6;pointer-events:none;">`
+	html += `<h3>Remote Database <span style="background:#2271b1;color:#fff;padding:1px 8px;border-radius:3px;font-size:11px;">Premium</span></h3>`
+	html += `<p style="color:#646970;">Store events in a separate MySQL/MariaDB database for tamper-proof auditing and compliance.</p>`
+	html += `<table class="form-table"><tbody>`
+	html += `<tr><th>Status</th><td><label><input type="checkbox" disabled> Enable External Database forwarding</label></td></tr>`
+	html += `<tr><th>Server</th><td><input type="text" disabled placeholder="example.com" style="width:200px;"> Port: <input type="number" disabled value="3306" style="width:70px;"> Timeout: <input type="number" disabled value="5" style="width:60px;"> sec</td></tr>`
+	html += `<tr><th>Auth</th><td>Username: <input type="text" disabled style="width:150px;"> Password: <input type="password" disabled style="width:150px;"></td></tr>`
+	html += `<tr><th>Database</th><td>Name: <input type="text" disabled placeholder="audit_logs" style="width:150px;"> Table: <input type="text" disabled value="simple_history_events" style="width:180px;"></td></tr>`
+	html += `</tbody></table></div>`
+
+	html += premiumCTA("Unlock Syslog Integration",
+		"Stream events to syslog or store in a remote database for centralized monitoring and compliance.",
+		"syslog_channel_teaser")
 	return html
 }
 
 func settingsTabLicences() string {
 	html := `<div class="sh-SettingsCard">`
-	html += `<h2><span class="dashicons dashicons-admin-network"></span> Licences</h2>`
-	html += `<p>Manage your Simple History add-on licence keys.</p>`
-	html += `<table class="form-table"><tbody>`
-	html += `<tr><th scope="row">Add-on licences</th><td>`
-	html += `<p>No add-ons are currently installed.</p>`
-	html += `<p>Visit <a href="https://simple-history.com/add-ons/" target="_blank" rel="noopener">simple-history.com/add-ons</a> to see available add-ons.</p>`
-	html += `</td></tr>`
-	html += `</tbody></table></div>`
+	html += `<h2><span class="dashicons dashicons-awards"></span> License information for add-ons</h2>`
+	html += `<p>Enter your license key(s) to activate and retrieve updates for your add-on plugins.</p>`
+	html += `<p>Don't have any add-ons yet? Visit <a href="https://simple-history.com/add-ons/" target="_blank" rel="noopener">simple-history.com/add-ons</a> to see available add-ons.</p>`
+	html += `</div>`
+
+	html += `<div class="sh-SettingsCard">`
+	html += `<h3><span class="dashicons dashicons-admin-network" style="color:#646970;"></span> License Keys</h3>`
+	html += `<p>No add-ons activated.</p>`
+	html += `<p>If you have bought an add-on then install and activate the add-on and then return here to enter the license key.</p>`
+	html += `<p><a href="https://simple-history.com/support/add-ons/how-to-install/" target="_blank" rel="noopener">How to install an add-on</a></p>`
+	html += `</div>`
+
+	html += `<div class="sh-SettingsCard">`
+	html += `<h3><span class="dashicons dashicons-admin-links" style="color:#646970;"></span> Sites and Billing</h3>`
+	html += `<p>Manage licences and download your add-ons at the <a href="https://app.lemonsqueezy.com/my-orders/" target="_blank" rel="noopener">My orders</a> page.</p>`
+	html += `<p>Manage subscriptions and billing for your add-ons at the <a href="https://simple-history.lemonsqueezy.com/billing" target="_blank" rel="noopener">Customer portal</a>.</p>`
+	html += `</div>`
 	return html
 }
 
 func settingsTabPrivacy(s Settings) string {
 	html := `<div class="sh-SettingsCard">`
-	html += `<h2><span class="dashicons dashicons-shield"></span> Privacy &amp; Data</h2>`
-	html += `<table class="form-table"><tbody>`
-	html += `<tr><th scope="row">Data retention</th><td>`
-	html += `<p>Events are automatically removed after <strong>` + itoa(s.RetentionDays) + ` days</strong>. You can change this in the General tab.</p>`
-	html += `</td></tr>`
-	html += `<tr><th scope="row">IP anonymization</th><td>`
-	html += `<p>IP addresses are automatically anonymized by removing the last octet (e.g., 192.168.1.0). This helps comply with privacy regulations like GDPR.</p>`
-	html += `</td></tr>`
-	html += `<tr><th scope="row">GDPR compliance</th><td>`
-	html += `<p>Simple History integrates with WordPress's built-in privacy tools:</p>`
-	html += `<ul style="list-style:disc;padding-left:20px;">`
-	html += `<li><strong>Personal Data Export</strong>: When a user requests their personal data, their activity log entries are included in the export.</li>`
-	html += `<li><strong>Personal Data Erasure</strong>: When a user requests data erasure, their activity log entries are removed.</li>`
-	html += `</ul>`
-	html += `</td></tr>`
-	html += `</tbody></table></div>`
+	html += `<h2><span class="dashicons dashicons-shield"></span> Compliance</h2>`
+	html += `<p>Simple History is registered with WordPress's personal-data tools, Tools &rarr; Export Personal Data and Tools &rarr; Erase Personal Data.</p>`
+	html += `<p>An export includes the activity the person performed, and activity about them performed by others, for example an admin editing their profile or failed logins to their account. Other people's names and email addresses are left out.</p>`
+	html += `<p>An erasure removes the person's name, username, email address, role, IP address and browser details from the activity they performed, and their email address from activity about them by others. The log entries are kept, so the log still shows what happened.</p>`
+	html += `<p>An erasure can't be undone. If the log might be needed as evidence, export it first under Simple History &rarr; Export &amp; Tools.</p>`
+	html += `</div>`
 	return html
 }
 
