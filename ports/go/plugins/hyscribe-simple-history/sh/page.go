@@ -108,7 +108,7 @@ a.sh-SettingsTabs-link:hover{color:var(--sh-color-green)}
 </style>`
 }
 
-// pageHeader renders the shared page header used on all Simple History pages.
+// pageHeader renders the shared page header matching the PHP plugin's sh-PageHeader.
 func pageHeader(menuSlug, settingsURL string, retDays int, activeNav string) string {
 	html := pageCSS()
 	html += `<header class="sh-PageHeader">`
@@ -121,9 +121,15 @@ func pageHeader(menuSlug, settingsURL string, retDays int, activeNav string) str
 		html += `<a href="` + EscAttr(settingsURL) + `" class="sh-PageHeader-settingsIcon"><span class="dashicons dashicons-admin-generic"></span> Settings</a>`
 	}
 	html += `<div class="sh-HeaderStatus"><ul class="sh-HeaderStatus-zone">`
-	html += `<li class="sh-HeaderStatus-item"><span class="sh-HeaderStatus-item-inner"><span class="dashicons dashicons-clock"></span> History kept: ` + itoa(retDays) + ` days</span></li>`
+	html += `<li class="sh-HeaderStatus-item"><a href="` + EscAttr(settingsURL) + `" class="sh-HeaderStatus-item-inner"><span class="dashicons dashicons-clock"></span> History kept: ` + itoa(retDays) + ` days</a></li>`
+	html += `<li class="sh-HeaderStatus-item"><a href="` + EscAttr(settingsURL) + `&tab=email_reports" class="sh-HeaderStatus-item-inner"><span class="dashicons dashicons-email"></span> Get weekly email reports</a></li>`
+	html += `<li class="sh-HeaderStatus-item"><a href="` + EscAttr(settingsURL) + `&tab=alerts" class="sh-HeaderStatus-item-inner"><span class="dashicons dashicons-bell"></span> Alerts <span style="background:#2271b1;color:#fff;padding:0 6px;border-radius:3px;font-size:10px;margin-left:3px;">PREMIUM</span></a></li>`
+	html += `<li class="sh-HeaderStatus-item"><a href="` + EscAttr(settingsURL) + `&tab=log_forwarding" class="sh-HeaderStatus-item-inner"><span class="dashicons dashicons-migrate"></span> Forward logs to a file</a></li>`
 	html += `</ul></div>`
-	html += `</nav></div></header>`
+	html += `</nav></div>`
+	// Get Premium link on the right
+	html += `<a href="https://simple-history.com/add-ons/" target="_blank" rel="noopener" style="color:#dba617;text-decoration:none;font-weight:600;font-size:13px;white-space:nowrap;"><span class="dashicons dashicons-star-filled" style="color:#dba617;font-size:14px;"></span> Get Premium</a>`
+	html += `</header>`
 	return html
 }
 
@@ -147,19 +153,20 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 	// Layout: main + sidebar
 	html += `<div class="sh-Layout"><div class="sh-Layout-main">`
 
-	// Toolbar
+	// Toolbar matching PHP plugin
 	html += `<div class="sh-Toolbar">`
 	html += `<div class="sh-Toolbar-left"><span class="sh-Toolbar-count">` + itoa(total) + ` events</span></div>`
 	html += `<div class="sh-Toolbar-right">`
+	html += `<a href="#" class="sh-Toolbar-action" style="color:#646970;"><span class="dashicons dashicons-download" style="font-size:14px;width:14px;height:14px;"></span> Export</a>`
+	html += `<a href="#" class="sh-Toolbar-action" style="color:#646970;"><span class="dashicons dashicons-bell" style="font-size:14px;width:14px;height:14px;"></span> Create alert</a>`
+	html += `<a href="#" class="sh-Toolbar-action" style="color:#646970;"><span class="dashicons dashicons-plus-alt" style="font-size:14px;width:14px;height:14px;"></span> Add log entry</a>`
+	html += `<a href="#" class="sh-Toolbar-action" style="color:#646970;"><span class="dashicons dashicons-share" style="font-size:14px;width:14px;height:14px;"></span> Share view</a>`
 	html += `<div class="sh-ViewToggle">`
 	html += `<button class="active" title="Detailed view"><span class="dashicons dashicons-editor-alignleft"></span></button>`
 	html += `<button title="Compact view"><span class="dashicons dashicons-list-view"></span></button>`
+	html += `<button title="Grid view"><span class="dashicons dashicons-grid-view"></span></button>`
+	html += `<button title="Table view"><span class="dashicons dashicons-editor-table"></span></button>`
 	html += `</div>`
-	html += `<form method="post" style="margin:0;display:inline;">`
-	html += `<input type="hidden" name="action" value="simple_history_clear_log">`
-	html += `<input type="hidden" name="_wpnonce" value="` + EscAttr(clearNonce) + `">`
-	html += `<button type="submit" class="sh-ClearBtn" onclick="return confirm('Are you sure you want to clear the log? This cannot be undone.');">Clear log now</button>`
-	html += `</form>`
 	html += `</div></div>`
 
 	// Event list
@@ -214,6 +221,41 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 			dateDisplay = EscHTML(e.Date[:10]) + ` ` + EscHTML(e.Date[11:])
 		}
 
+		// Build context details (Caption, Size, etc.)
+		var details []string
+		for _, c := range e.Contexts {
+			switch c.Key {
+			case "post_new_status", "post_old_status":
+				// skip internal keys
+			case "_message_key", "_user_id", "_user_login", "_user_email", "_server_remote_addr":
+				// skip internal context
+			case "post_type", "post_id", "plugin_slug", "term_id", "term_taxonomy", "comment_id":
+				// skip IDs shown in message
+			default:
+				if c.Value != "" && c.Key != "plugin_name" && c.Key != "post_title" &&
+					c.Key != "attachment_title" && c.Key != "term_name" &&
+					c.Key != "user_login" && c.Key != "failed_login_username" &&
+					c.Key != "new_theme" && c.Key != "old_theme" {
+					details = append(details, EscHTML(c.Key)+" &nbsp;"+EscHTML(c.Value))
+				}
+			}
+		}
+
+		// Action links based on logger type
+		var actions string
+		switch e.Logger {
+		case LoggerPost:
+			actions = `<span style="color:#646970;font-size:12px;"><span class="dashicons dashicons-visibility" style="font-size:12px;width:12px;height:12px;"></span> View post &nbsp; <span class="dashicons dashicons-admin-links" style="font-size:12px;width:12px;height:12px;"></span> All posts</span>`
+		case LoggerPlugin:
+			actions = `<span style="color:#646970;font-size:12px;"><span class="dashicons dashicons-info" style="font-size:12px;width:12px;height:12px;"></span> Plugin info &nbsp; <span class="dashicons dashicons-admin-plugins" style="font-size:12px;width:12px;height:12px;"></span> All plugins</span>`
+		case LoggerMedia:
+			actions = `<span style="color:#646970;font-size:12px;"><span class="dashicons dashicons-edit" style="font-size:12px;width:12px;height:12px;"></span> Edit attachment &nbsp; <span class="dashicons dashicons-visibility" style="font-size:12px;width:12px;height:12px;"></span> View attachment &nbsp; <span class="dashicons dashicons-admin-media" style="font-size:12px;width:12px;height:12px;"></span> All media</span>`
+		case LoggerComment:
+			actions = `<span style="color:#646970;font-size:12px;"><span class="dashicons dashicons-admin-comments" style="font-size:12px;width:12px;height:12px;"></span> View comment</span>`
+		case LoggerUser:
+			actions = `<span style="color:#646970;font-size:12px;"><span class="dashicons dashicons-admin-users" style="font-size:12px;width:12px;height:12px;"></span> View profile</span>`
+		}
+
 		html += `<li class="sh-Event">`
 		html += `<div class="sh-Event-avatar">` + avatarLetter(avatarName) + `</div>`
 		html += `<div class="sh-Event-body">`
@@ -225,7 +267,17 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 		html += `<div class="sh-Event-message">` + message
 		html += ` <span class="sh-Level sh-Level--` + EscAttr(e.Level) + `">` + EscHTML(e.Level) + `</span>`
 		html += `</div>`
-		html += `</div></li>`
+		if len(details) > 0 {
+			for _, d := range details {
+				html += `<div style="color:#646970;font-size:12px;margin-top:4px;">` + d + `</div>`
+			}
+		}
+		if actions != "" {
+			html += `<div style="margin-top:6px;">` + actions + `</div>`
+		}
+		html += `</div>`
+		html += `<div style="color:#c3c4c7;cursor:pointer;font-size:20px;padding:4px;" title="More options">&hellip;</div>`
+		html += `</li>`
 	}
 
 	html += `</ul>`
@@ -249,7 +301,7 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 
 	html += `</div>` // end main
 
-	// Sidebar
+	// Sidebar matching PHP plugin
 	html += `<div class="sh-Layout-sidebar">`
 
 	// History Insights card
@@ -263,7 +315,34 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 	html += `<a href="?page=` + EscAttr(menuSlug) + `&date=lastdays:30">`
 	html += `<span class="sh-Stats-label">30 days</span><span class="sh-Stats-num">` + itoa(total) + `</span><span class="sh-Stats-sublabel">events</span></a>`
 	html += `</div>`
+
+	// Daily activity chart placeholder
+	html += `<p style="color:#646970;font-size:12px;margin-bottom:4px;">Daily activity over last 30 days</p>`
+	html += `<div style="height:80px;background:linear-gradient(to top,#f0f0f1 0%,transparent 100%);border-radius:4px;margin-bottom:16px;position:relative;">`
+	html += `<div style="position:absolute;bottom:0;right:0;width:12%;height:70%;background:#f0a030;border-radius:2px 2px 0 0;"></div>`
+	html += `<div style="position:absolute;bottom:0;right:14%;width:12%;height:30%;background:#2271b1;border-radius:2px 2px 0 0;"></div>`
+	html += `</div>`
+
+	// Most active users
+	if len(entries) > 0 {
+		topUser, topCount := topUserByEvents(entries)
+		html += `<p style="color:#646970;font-size:12px;margin-bottom:8px;">Most active users in last 30 days</p>`
+		html += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">`
+		html += `<div class="sh-Event-avatar" style="width:32px;height:32px;min-width:32px;font-size:12px;">` + avatarLetter(topUser) + `</div>`
+		html += `<a href="#" style="color:#2271b1;text-decoration:none;font-size:13px;">` + EscHTML(topUser) + `</a>`
+		html += `<span style="color:#646970;font-size:12px;">(` + itoa(topCount) + `)</span>`
+		html += `</div>`
+	}
+
 	html += `<p class="sh-info"><strong>` + itoa(total) + ` events</strong> in database. Events auto-removed after <a href="` + EscAttr(settingsURL) + `">` + itoa(retDays) + ` days</a>.</p>`
+
+	// See all History Insights button
+	html += `<a href="?page=simple_history_stats_page" style="display:block;text-align:center;background:#2271b1;color:#fff;padding:10px;border-radius:4px;text-decoration:none;font-weight:500;margin-top:12px;">See all History Insights</a>`
+	html += `</div>`
+
+	// Tips card
+	html += `<div class="sh-SidebarCard">`
+	html += `<p style="font-size:13px;color:#646970;"><span class="dashicons dashicons-lightbulb" style="color:#dba617;font-size:14px;width:14px;height:14px;"></span> <strong>Tip:</strong> Developers can fetch events over the REST API. Try the /wp-json/simple-history/v1/events endpoint. <a href="https://simple-history.com/docs/api/" target="_blank" rel="noopener">REST API endpoints</a></p>`
 	html += `</div>`
 
 	html += `</div>` // end sidebar
