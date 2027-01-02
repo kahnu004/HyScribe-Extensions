@@ -160,6 +160,77 @@ func TestSettingsPage(t *testing.T) {
 	}
 }
 
+func TestSettingsPage_Tabs(t *testing.T) {
+	s := DefaultSettings()
+	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page")
+	tabs := []string{"General", "Email Reports", "Message Control", "Failed login attempts", "Alerts", "Log Forwarding", "Privacy"}
+	for _, tab := range tabs {
+		if !strings.Contains(html, tab) {
+			t.Fatalf("expected settings tab %q in output", tab)
+		}
+	}
+}
+
+func TestStatsPage(t *testing.T) {
+	entries := []LogEntry{
+		{
+			Event:     Event{ID: "1", Date: "2027-01-01", Logger: LoggerPost, Level: LevelInfo, Message: "post_created", Initiator: InitiatorUser},
+			UserID:    "1",
+			UserLogin: "admin",
+			Occasions: 1,
+		},
+		{
+			Event:     Event{ID: "2", Date: "2027-01-01", Logger: LoggerUser, Level: LevelInfo, Message: "user_logged_in", Initiator: InitiatorUser},
+			UserID:    "1",
+			UserLogin: "admin",
+			Occasions: 1,
+		},
+	}
+	html := StatsPage(entries, 2, "/settings", 60, "simple_history_admin_menu_page")
+	if !strings.Contains(html, "Total events") {
+		t.Fatalf("expected 'Total events' stats card")
+	}
+	if !strings.Contains(html, "Activity breakdown") {
+		t.Fatalf("expected activity breakdown table")
+	}
+	if !strings.Contains(html, "Activity by date") {
+		t.Fatalf("expected chart section")
+	}
+	if !strings.Contains(html, "Simple History") {
+		t.Fatalf("expected header")
+	}
+}
+
+func TestToolsPage(t *testing.T) {
+	html := ToolsPage("/settings", 60, "simple_history_admin_menu_page")
+	if !strings.Contains(html, "Export") {
+		t.Fatalf("expected export section")
+	}
+	if !strings.Contains(html, "Tools") {
+		t.Fatalf("expected tools section")
+	}
+}
+
+func TestHelpPage(t *testing.T) {
+	html := HelpPage("/settings", 60, "simple_history_admin_menu_page")
+	if !strings.Contains(html, "Help") {
+		t.Fatalf("expected help section")
+	}
+	if !strings.Contains(html, "Getting started") {
+		t.Fatalf("expected getting started section")
+	}
+}
+
+func TestPromoPage(t *testing.T) {
+	html := PromoPage("/settings", 60, "simple_history_admin_menu_page")
+	if !strings.Contains(html, "Get Simple History Premium") {
+		t.Fatalf("expected premium promo title")
+	}
+	if !strings.Contains(html, "Export to CSV") {
+		t.Fatalf("expected feature list")
+	}
+}
+
 func TestAvatarLetter(t *testing.T) {
 	if got := avatarLetter("admin"); got != "A" {
 		t.Fatalf("avatarLetter(admin) = %q, want A", got)

@@ -61,6 +61,8 @@ actions = [
     "add_attachment",
     "delete_attachment",
     "simple_history/maybe_purge_db",
+    "admin_enqueue_scripts",
+    "switch_theme",
 ]
 filters = [
     "plugin_action_links_simple-history/index.php",
@@ -77,3 +79,4 @@ client = true
 
 [admin]
 dashboard_widgets = ["simple_history_dashboard_widget"]
+bar_nodes = ["simple-history-view-history"]

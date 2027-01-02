@@ -11,6 +11,7 @@ import (
 
 	"go.bytecodealliance.org/cm"
 	"hyscribe-simple-history/internal/hyscribe/sdk/admin"
+	"hyscribe-simple-history/internal/hyscribe/sdk/assets"
 	"hyscribe-simple-history/internal/hyscribe/sdk/auth"
 	"hyscribe-simple-history/internal/hyscribe/sdk/clock"
 	"hyscribe-simple-history/internal/hyscribe/sdk/context"
@@ -377,4 +378,50 @@ func NextScheduled(hook string) int64 {
 		return *v
 	}
 	return 0
+}
+
+// Admin Bar
+
+// AddBarNode is $wp_admin_bar->add_node().
+func AddBarNode(id, parent, title, href, capability, screens string, priority int32) error {
+	return check(admin.AddBarNode(id, parent, title, href, capability, screens, priority))
+}
+
+// Assets
+
+const (
+	Script = assets.AssetKindScript
+	Style  = assets.AssetKindStyle
+)
+
+// RegisterStyle is wp_register_style().
+func RegisterStyle(handle, src string, deps []string, version string) error {
+	return check(assets.Register(assets.Asset{
+		Kind: Style, Handle: handle, Src: src,
+		Deps: cm.ToList(deps), Version: cm.Some(version), Placement: "all",
+	}))
+}
+
+// RegisterScript is wp_register_script().
+func RegisterScript(handle, src string, deps []string, version string, inFooter bool) error {
+	placement := "false"
+	if inFooter {
+		placement = "true"
+	}
+	return check(assets.Register(assets.Asset{
+		Kind: Script, Handle: handle, Src: src,
+		Deps: cm.ToList(deps), Version: cm.Some(version), Placement: placement,
+	}))
+}
+
+// EnqueueStyle is wp_enqueue_style().
+func EnqueueStyle(handle string) error { return check(assets.Enqueue(Style, handle)) }
+
+// EnqueueScript is wp_enqueue_script().
+func EnqueueScript(handle string) error { return check(assets.Enqueue(Script, handle)) }
+
+// Localize is wp_localize_script().
+func Localize(handle, name, l10n string) error {
+	_, err := answer(assets.Localize(handle, name, l10n))
+	return err
 }

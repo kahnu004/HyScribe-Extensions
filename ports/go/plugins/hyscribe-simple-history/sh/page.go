@@ -16,110 +16,22 @@ func DefaultSettings() Settings {
 	}
 }
 
-// pageCSS returns the full CSS matching the PHP plugin's styles.css and
-// variables.css for server-rendered HTML.
-func pageCSS() string {
-	return `<style>
-:root{--sh-color-gray:#c3c4c7;--sh-color-gray-2:#a7aaad;--sh-color-gray-3:#646970;--sh-color-gray-4:#ededed;--sh-color-green:#3f9349;--sh-color-separator:rgb(229,229,229);--sh-color-item-hover:#fafafa;--sh-color-white:#fff;--sh-font-size-small:0.75rem;--sh-font-size-normal:0.8125rem;--sh-spacing-small:0.5rem;--sh-spacing-medium:1rem;--sh-spacing-large:1.5rem;--sh-border-radius:4px}
-
-/* Page Header - white bar matching PHP sh-PageHeader */
-.sh-PageHeader{margin:0 0 0 -20px;padding:var(--sh-spacing-large);background:#fff;border-bottom:1px solid var(--sh-color-gray);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:1rem}
-.sh-PageHeader-titleGroup{display:flex;align-items:center;gap:10px;flex:1}
-.sh-PageHeader-title{font-size:23px;font-weight:400;margin:0;line-height:1;padding:0}
-.sh-PageHeader-titleLink{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:600}
-.sh-PageHeader-settingsNav{display:flex;align-items:center;gap:var(--sh-spacing-small)}
-.sh-PageHeader-settingsIcon{display:inline-flex;align-items:center;gap:5px;color:#1d2327;font-weight:600;text-decoration:none;font-size:var(--sh-font-size-small);padding:4px;padding-left:var(--sh-spacing-medium);border-left:1px solid var(--sh-color-gray);transition:color .15s ease}
-.sh-PageHeader-settingsIcon:hover{color:#2271b1}
-.sh-HeaderStatus{display:flex;align-items:center;font-size:var(--sh-font-size-small)}
-.sh-HeaderStatus-zone{display:flex;flex-wrap:wrap;align-items:center;list-style:none;margin:0;padding:0}
-.sh-HeaderStatus-item{display:inline-flex;align-items:center;white-space:nowrap}
-.sh-HeaderStatus-item-inner{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--sh-color-gray-3);padding:4px 8px}
-a.sh-HeaderStatus-item-inner:hover{color:#2271b1}
-
-/* Search and Filters bar */
-.sh-SearchBar{background:#fff;padding:16px 20px;border-bottom:1px solid var(--sh-color-separator);display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 0 -20px}
-.sh-SearchBar input[type="search"]{padding:6px 12px;border:1px solid var(--sh-color-gray);border-radius:var(--sh-border-radius);font-size:14px;width:300px;outline:none}
-.sh-SearchBar input[type="search"]:focus{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1}
-.sh-SearchBar select{padding:6px 12px;border:1px solid var(--sh-color-gray);border-radius:var(--sh-border-radius);font-size:14px;background:#fff;min-width:150px}
-.sh-SearchBar .button{padding:6px 16px;border:1px solid #2271b1;background:#2271b1;color:#fff;border-radius:var(--sh-border-radius);font-size:14px;cursor:pointer;font-weight:500}
-.sh-SearchBar .button:hover{background:#135e96}
-.sh-SearchBar .button-secondary{background:#fff;color:#1d2327;border-color:var(--sh-color-gray)}
-.sh-SearchBar .button-secondary:hover{border-color:#2271b1;color:#2271b1}
-
-/* Layout: main content + sidebar */
-.sh-Layout{display:flex;gap:20px;margin-top:16px}
-.sh-Layout-main{flex:1;min-width:0}
-.sh-Layout-sidebar{width:320px;flex-shrink:0}
-@media(max-width:1200px){.sh-Layout{flex-direction:column}.sh-Layout-sidebar{width:100%}}
-
-/* Toolbar */
-.sh-Toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#f6f7f7;border:1px solid var(--sh-color-separator);border-radius:var(--sh-border-radius) var(--sh-border-radius) 0 0;border-bottom:none}
-.sh-Toolbar-left{display:flex;align-items:center;gap:16px}
-.sh-Toolbar-right{display:flex;align-items:center;gap:8px}
-.sh-Toolbar-count{font-weight:600;color:#1d2327;font-size:var(--sh-font-size-normal)}
-.sh-Toolbar-action{display:inline-flex;align-items:center;gap:4px;color:var(--sh-color-gray-3);text-decoration:none;font-size:var(--sh-font-size-small);padding:4px 8px;border-radius:var(--sh-border-radius)}
-.sh-Toolbar-action:hover{color:#2271b1;background:rgba(0,0,0,.04)}
-.sh-ViewToggle{display:inline-flex;border:1px solid var(--sh-color-gray);border-radius:var(--sh-border-radius);overflow:hidden}
-.sh-ViewToggle button{background:#fff;border:none;padding:4px 8px;cursor:pointer;color:var(--sh-color-gray-3);font-size:16px;line-height:1;border-right:1px solid var(--sh-color-gray)}
-.sh-ViewToggle button:last-child{border-right:none}
-.sh-ViewToggle button.active{background:#f0f0f1;color:#1d2327}
-.sh-ClearBtn{background:#d63638;color:#fff;border:1px solid #d63638;padding:4px 12px;border-radius:var(--sh-border-radius);cursor:pointer;font-size:13px;text-decoration:none}
-.sh-ClearBtn:hover{background:#b32d2e;border-color:#b32d2e;color:#fff}
-
-/* Event list */
-.sh-EventList{border:1px solid var(--sh-color-separator);border-radius:0 0 var(--sh-border-radius) var(--sh-border-radius);background:#fff;list-style:none;margin:0;padding:0}
-.sh-DateSep{padding:8px 16px;background:#f6f7f7;color:var(--sh-color-gray-3);font-size:var(--sh-font-size-small);font-weight:600;border-bottom:1px solid var(--sh-color-separator);text-align:center}
-.sh-Event{display:flex;gap:12px;padding:16px;border-bottom:1px solid var(--sh-color-separator);transition:background .15s}
-.sh-Event:last-child{border-bottom:none}
-.sh-Event:hover{background:var(--sh-color-item-hover)}
-.sh-Event-avatar{width:36px;height:36px;min-width:36px;border-radius:50%;background:var(--sh-color-gray-4);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--sh-color-gray-3);overflow:hidden;margin-top:2px}
-.sh-Event-body{flex:1;min-width:0}
-.sh-Event-header{font-size:var(--sh-font-size-small);color:var(--sh-color-gray-3);line-height:1.4;margin-bottom:4px}
-.sh-Event-header a{color:#2271b1;text-decoration:none;font-weight:500}
-.sh-Event-header a:hover{text-decoration:underline}
-.sh-Event-message{font-size:15px;color:#1d2327;word-break:break-word}
-.sh-Level{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:500;text-transform:uppercase;margin-left:6px;vertical-align:middle}
-.sh-Level--info{background:#e7f5fe;color:#0a4b78}
-.sh-Level--warning{background:#fcf0e3;color:#6e3b00}
-.sh-Level--error,.sh-Level--critical,.sh-Level--alert,.sh-Level--emergency{background:#fce4e4;color:#8a1116}
-.sh-Level--debug{background:#f0f0f1;color:#50575e}
-.sh-Level--notice{background:#e7f5fe;color:#0a4b78}
-.sh-EmptyState{padding:60px 16px;text-align:center;color:var(--sh-color-gray-3);font-size:15px}
-
-/* Pagination */
-.sh-Pagination{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--sh-color-separator);background:#f6f7f7;justify-content:center;border:1px solid var(--sh-color-separator);border-top:none;border-radius:0 0 var(--sh-border-radius) var(--sh-border-radius)}
-.sh-Pagination a{text-decoration:none;padding:4px 12px;border:1px solid var(--sh-color-gray);border-radius:3px;color:#2271b1;background:#fff;font-size:13px}
-.sh-Pagination a:hover{border-color:#2271b1}
-.sh-Pagination .current{font-weight:600;color:#1d2327;font-size:13px}
-
-/* Sidebar cards */
-.sh-SidebarCard{background:#fff;border:1px solid var(--sh-color-separator);border-radius:8px;padding:20px;margin-bottom:16px}
-.sh-SidebarCard h3{margin:0 0 16px;font-size:16px;font-weight:600}
-.sh-Stats{display:flex;text-align:center;gap:0;margin-bottom:16px}
-.sh-Stats a{flex:1;text-decoration:none;color:inherit;padding:8px 4px;border-radius:var(--sh-border-radius)}
-.sh-Stats a:hover{background:#f6f7f7}
-.sh-Stats-label{display:block;font-size:12px;color:var(--sh-color-gray-3)}
-.sh-Stats-num{display:block;font-size:24px;font-weight:600;color:#2271b1}
-.sh-Stats-sublabel{display:block;font-size:11px;color:var(--sh-color-gray-3)}
-.sh-SidebarCard .sh-info{font-size:13px;color:var(--sh-color-gray-3);margin:8px 0}
-.sh-SidebarCard .sh-info strong{color:#1d2327}
-
-/* Settings */
-.sh-SettingsTabs{border-bottom:1px solid rgb(206,206,206);margin-left:-20px;padding-left:20px}
-.sh-SettingsTabs-tabs{display:flex;list-style:none;margin:0;padding:0}
-.sh-SettingsTabs-link{text-decoration:none;display:block;padding:1rem 1.5rem;color:inherit}
-.sh-SettingsTabs-link.is-active{font-weight:bold;box-shadow:inset 0 -2px #979797}
-a.sh-SettingsTabs-link:hover{color:var(--sh-color-green)}
-.sh-SettingsCard{background:var(--sh-color-white);border-radius:8px;padding:var(--sh-spacing-large);border:1px solid var(--sh-color-separator);margin-bottom:var(--sh-spacing-medium)}
-.sh-SettingsCard h2{margin-top:0;margin-bottom:var(--sh-spacing-small);display:flex;align-items:center;gap:8px;font-size:1.1em}
-.sh-SettingsCard .form-table{border-collapse:collapse;width:100%}
-.sh-SettingsCard .form-table th{width:220px;padding:var(--sh-spacing-medium) 0;vertical-align:top;text-align:left;font-weight:600;color:#1d2327}
-.sh-SettingsCard .form-table td{padding:var(--sh-spacing-medium) 10px}
-.sh-SettingsCard .form-table td label{display:block;margin-bottom:4px;cursor:pointer}
-.sh-SettingsCard .form-table td p{margin:0 0 6px}
-.sh-SettingsCard .form-table tr{border-bottom:1px solid var(--sh-color-separator)}
-.sh-SettingsCard .form-table tr:last-child{border-bottom:none}
-</style>`
+// pageHeader renders the shared page header used on all Simple History pages.
+func pageHeader(menuSlug, settingsURL string, retDays int, activeNav string) string {
+	html := `<header class="sh-PageHeader">`
+	html += `<div class="sh-PageHeader-titleGroup">`
+	html += `<h1 class="sh-PageHeader-title"><a href="admin?page=` + EscAttr(menuSlug) + `" class="sh-PageHeader-titleLink">` + shLogoSVG() + ` Simple History</a></h1>`
+	html += `<nav class="sh-PageHeader-settingsNav">`
+	if activeNav == "settings" {
+		html += `<a href="admin?page=` + EscAttr(menuSlug) + `" class="sh-PageHeader-settingsIcon"><span class="dashicons dashicons-list-view"></span> Event Log</a>`
+	} else {
+		html += `<a href="` + EscAttr(settingsURL) + `" class="sh-PageHeader-settingsIcon"><span class="dashicons dashicons-admin-generic"></span> Settings</a>`
+	}
+	html += `<div class="sh-HeaderStatus"><ul class="sh-HeaderStatus-zone">`
+	html += `<li class="sh-HeaderStatus-item"><span class="sh-HeaderStatus-item-inner"><span class="dashicons dashicons-clock"></span> History kept: ` + itoa(retDays) + ` days</span></li>`
+	html += `</ul></div>`
+	html += `</nav></div></header>`
+	return html
 }
 
 func shLogoSVG() string {
@@ -128,18 +40,7 @@ func shLogoSVG() string {
 
 // LogPage renders the event log page matching the PHP plugin's full layout.
 func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsURL string, retDays int, menuSlug string) string {
-	html := pageCSS()
-
-	// Header bar
-	html += `<header class="sh-PageHeader">`
-	html += `<div class="sh-PageHeader-titleGroup">`
-	html += `<h1 class="sh-PageHeader-title"><a href="admin?page=` + EscAttr(menuSlug) + `" class="sh-PageHeader-titleLink">` + shLogoSVG() + ` Simple History</a></h1>`
-	html += `<nav class="sh-PageHeader-settingsNav">`
-	html += `<a href="` + EscAttr(settingsURL) + `" class="sh-PageHeader-settingsIcon"><span class="dashicons dashicons-admin-generic"></span> Settings</a>`
-	html += `<div class="sh-HeaderStatus"><ul class="sh-HeaderStatus-zone">`
-	html += `<li class="sh-HeaderStatus-item"><a href="` + EscAttr(settingsURL) + `" class="sh-HeaderStatus-item-inner"><span class="dashicons dashicons-clock"></span> History kept: ` + itoa(retDays) + ` days</a></li>`
-	html += `</ul></div>`
-	html += `</nav></div></header>`
+	html := pageHeader(menuSlug, settingsURL, retDays, "log")
 
 	// Search bar
 	html += `<div class="sh-SearchBar">`
@@ -270,22 +171,18 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 
 // SettingsPage renders the settings page matching the PHP plugin's General tab.
 func SettingsPage(settingsFields string, s Settings, menuSlug string) string {
-	html := pageCSS()
+	settingsURL := "admin?page=" + menuSlug
+	html := pageHeader(menuSlug, settingsURL, s.RetentionDays, "settings")
 
-	// Header
-	html += `<header class="sh-PageHeader">`
-	html += `<div class="sh-PageHeader-titleGroup">`
-	html += `<h1 class="sh-PageHeader-title"><a href="admin?page=` + EscAttr(menuSlug) + `" class="sh-PageHeader-titleLink">` + shLogoSVG() + ` Simple History</a></h1>`
-	html += `<nav class="sh-PageHeader-settingsNav">`
-	html += `<a href="admin?page=` + EscAttr(menuSlug) + `" class="sh-PageHeader-settingsIcon"><span class="dashicons dashicons-list-view"></span> Event Log</a>`
-	html += `<div class="sh-HeaderStatus"><ul class="sh-HeaderStatus-zone">`
-	html += `<li class="sh-HeaderStatus-item"><span class="sh-HeaderStatus-item-inner"><span class="dashicons dashicons-clock"></span> History kept: ` + itoa(s.RetentionDays) + ` days</span></li>`
-	html += `</ul></div>`
-	html += `</nav></div></header>`
-
-	// Tabs
+	// Tabs matching PHP plugin's 7 settings tabs
 	html += `<nav class="sh-SettingsTabs"><ul class="sh-SettingsTabs-tabs">`
 	html += `<li><a href="#" class="sh-SettingsTabs-link is-active">General</a></li>`
+	html += `<li><a href="#" class="sh-SettingsTabs-link">Email Reports</a></li>`
+	html += `<li><a href="#" class="sh-SettingsTabs-link">Message Control</a></li>`
+	html += `<li><a href="#" class="sh-SettingsTabs-link">Failed login attempts</a></li>`
+	html += `<li><a href="#" class="sh-SettingsTabs-link">Alerts</a></li>`
+	html += `<li><a href="#" class="sh-SettingsTabs-link">Log Forwarding</a></li>`
+	html += `<li><a href="#" class="sh-SettingsTabs-link">Privacy &amp; Data</a></li>`
 	html += `</ul></nav>`
 
 	// Form
@@ -471,6 +368,8 @@ func loggerName(logger string) string {
 		return "Media"
 	case LoggerSelf:
 		return "Simple History"
+	case LoggerTheme:
+		return "Themes"
 	}
 	return logger
 }
@@ -510,4 +409,184 @@ func avatarLetter(name string) string {
 		}
 	}
 	return string([]byte{name[0]})
+}
+
+// StatsPage renders the History Insights page matching the PHP plugin.
+func StatsPage(entries []LogEntry, total int, settingsURL string, retDays int, menuSlug string) string {
+	html := pageHeader(menuSlug, settingsURL, retDays, "stats")
+
+	html += `<div class="wrap sh-StatsPage" style="margin-top:20px;">`
+	html += `<div class="sh-StatsPage-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:24px;">`
+
+	// Stats cards
+	html += statsCard("Total events", itoa(total), "All events in the database")
+	userCount := countUniqueUsers(entries)
+	html += statsCard("Total users", itoa(userCount), "Users with logged events")
+
+	// Top user
+	topUser, topCount := topUserByEvents(entries)
+	html += statsCard("Most active user", EscHTML(topUser), itoa(topCount)+" events")
+
+	html += `</div>`
+
+	// Activity breakdown
+	html += `<div class="sh-SettingsCard">`
+	html += `<h2>Activity breakdown</h2>`
+	html += `<table class="widefat striped"><thead><tr><th>Logger</th><th>Events</th><th>Percentage</th></tr></thead><tbody>`
+	loggerCounts := countByLogger(entries)
+	loggers := []string{LoggerPost, LoggerUser, LoggerPlugin, LoggerTheme, LoggerOptions, LoggerComment, LoggerTerm, LoggerMedia, LoggerSelf}
+	for _, l := range loggers {
+		c := loggerCounts[l]
+		pct := 0
+		if total > 0 {
+			pct = c * 100 / total
+		}
+		html += `<tr><td>` + EscHTML(loggerName(l)) + `</td><td>` + itoa(c) + `</td><td>` + itoa(pct) + `%</td></tr>`
+	}
+	html += `</tbody></table>`
+	html += `</div>`
+
+	// Activity chart placeholder
+	html += `<div class="sh-SettingsCard">`
+	html += `<h2>Activity by date</h2>`
+	html += `<canvas id="sh-stats-chart" width="800" height="300"></canvas>`
+	html += `</div>`
+
+	html += `</div>`
+	return html
+}
+
+func statsCard(title, value, subtitle string) string {
+	html := `<div class="sh-SettingsCard" style="text-align:center;padding:24px;">`
+	html += `<div style="font-size:12px;color:#646970;text-transform:uppercase;margin-bottom:8px;">` + EscHTML(title) + `</div>`
+	html += `<div style="font-size:36px;font-weight:600;color:#2271b1;margin-bottom:4px;">` + value + `</div>`
+	html += `<div style="font-size:13px;color:#646970;">` + EscHTML(subtitle) + `</div>`
+	html += `</div>`
+	return html
+}
+
+func countUniqueUsers(entries []LogEntry) int {
+	seen := map[string]bool{}
+	for _, e := range entries {
+		if e.UserID != "" {
+			seen[e.UserID] = true
+		}
+	}
+	return len(seen)
+}
+
+func topUserByEvents(entries []LogEntry) (string, int) {
+	counts := map[string]int{}
+	names := map[string]string{}
+	for _, e := range entries {
+		if e.UserID != "" {
+			counts[e.UserID]++
+			if e.UserLogin != "" {
+				names[e.UserID] = e.UserLogin
+			}
+		}
+	}
+	bestID := ""
+	bestN := 0
+	for id, n := range counts {
+		if n > bestN {
+			bestID = id
+			bestN = n
+		}
+	}
+	name := names[bestID]
+	if name == "" {
+		name = "User #" + bestID
+	}
+	return name, bestN
+}
+
+func countByLogger(entries []LogEntry) map[string]int {
+	m := map[string]int{}
+	for _, e := range entries {
+		m[e.Logger]++
+	}
+	return m
+}
+
+// ToolsPage renders the Export & Tools page.
+func ToolsPage(settingsURL string, retDays int, menuSlug string) string {
+	html := pageHeader(menuSlug, settingsURL, retDays, "tools")
+
+	html += `<div class="wrap" style="margin-top:20px;">`
+
+	// Export section
+	html += `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-download"></span> Export</h2>`
+	html += `<p>Export your event log as a CSV or JSON file for analysis, reporting, or backup purposes.</p>`
+	html += `<p><em>Export functionality requires the Simple History Premium add-on.</em></p>`
+	html += `</div>`
+
+	// Tools section
+	html += `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-admin-tools"></span> Tools</h2>`
+	html += `<table class="form-table"><tbody>`
+	html += `<tr><th>Database info</th><td>`
+	html += `<p>Events are stored in the database and automatically cleaned up after ` + itoa(retDays) + ` days.</p>`
+	html += `</td></tr>`
+	html += `</tbody></table>`
+	html += `</div>`
+
+	html += `</div>`
+	return html
+}
+
+// HelpPage renders the Help & Support page.
+func HelpPage(settingsURL string, retDays int, menuSlug string) string {
+	html := pageHeader(menuSlug, settingsURL, retDays, "help")
+
+	html += `<div class="wrap" style="margin-top:20px;">`
+
+	html += `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-sos"></span> Help &amp; Support</h2>`
+	html += `<p>Simple History tracks changes made on your site, including post edits, user logins, plugin activations, and more.</p>`
+	html += `<h3>Getting started</h3>`
+	html += `<ul style="list-style:disc;padding-left:20px;">`
+	html += `<li>Visit the <strong>Event Log</strong> to see recent changes on your site.</li>`
+	html += `<li>Use the <strong>Settings</strong> page to configure what is tracked and how long events are kept.</li>`
+	html += `<li>The <strong>History Insights</strong> page shows statistics about your site activity.</li>`
+	html += `</ul>`
+	html += `<h3>Support</h3>`
+	html += `<p>For documentation and support, visit the <a href="https://simple-history.com/docs/" target="_blank" rel="noopener">Simple History documentation</a>.</p>`
+	html += `</div>`
+
+	html += `<div class="sh-SettingsCard">`
+	html += `<h2><span class="dashicons dashicons-info"></span> System information</h2>`
+	html += `<table class="form-table"><tbody>`
+	html += `<tr><th>Plugin version</th><td>5.39.1 (HyScribe Go port)</td></tr>`
+	html += `<tr><th>History retention</th><td>` + itoa(retDays) + ` days</td></tr>`
+	html += `</tbody></table>`
+	html += `</div>`
+
+	html += `</div>`
+	return html
+}
+
+// PromoPage renders the Get Premium page.
+func PromoPage(settingsURL string, retDays int, menuSlug string) string {
+	html := pageHeader(menuSlug, settingsURL, retDays, "promo")
+
+	html += `<div class="wrap" style="margin-top:20px;">`
+
+	html += `<div class="sh-SettingsCard" style="text-align:center;padding:40px;">`
+	html += `<h2 style="font-size:24px;">Get Simple History Premium</h2>`
+	html += `<p style="font-size:16px;color:#646970;max-width:600px;margin:16px auto;">Unlock powerful features to get more out of your activity log.</p>`
+	html += `<ul style="list-style:none;padding:0;max-width:400px;margin:24px auto;text-align:left;">`
+	html += `<li style="padding:8px 0;"><span class="dashicons dashicons-yes-alt" style="color:#3f9349;"></span> Export to CSV and JSON</li>`
+	html += `<li style="padding:8px 0;"><span class="dashicons dashicons-yes-alt" style="color:#3f9349;"></span> Email reports</li>`
+	html += `<li style="padding:8px 0;"><span class="dashicons dashicons-yes-alt" style="color:#3f9349;"></span> Message control</li>`
+	html += `<li style="padding:8px 0;"><span class="dashicons dashicons-yes-alt" style="color:#3f9349;"></span> Failed login tracking</li>`
+	html += `<li style="padding:8px 0;"><span class="dashicons dashicons-yes-alt" style="color:#3f9349;"></span> Alerts and notifications</li>`
+	html += `<li style="padding:8px 0;"><span class="dashicons dashicons-yes-alt" style="color:#3f9349;"></span> Log forwarding</li>`
+	html += `</ul>`
+	html += `<p><a href="https://simple-history.com/add-ons/" target="_blank" rel="noopener" class="button button-primary button-hero">Learn more</a></p>`
+	html += `</div>`
+
+	html += `</div>`
+	return html
 }

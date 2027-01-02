@@ -32,6 +32,10 @@ const (
 	// Menu slugs matching the PHP plugin exactly.
 	menuPageSlug     = "simple_history_admin_menu_page"
 	settingsPageSlug = "simple_history_settings_page"
+	statsPageSlug    = "simple_history_stats_page"
+	toolsPageSlug    = "simple_history_tools"
+	helpPageSlug     = "simple_history_help_support"
+	promoPageSlug    = "simple_history_promo_upsell"
 
 	settingsGroup    = "simple_history_settings_group"
 	cronPurgeHook    = "simple_history/maybe_purge_db"
@@ -92,6 +96,16 @@ const (
 	cbPurgeCron
 	cbRestGetEvents
 	cbRestGetEventsPerm
+	cbAdminEnqueue
+	cbStatsPage
+	cbToolsPage
+	cbHelpPage
+	cbPromoPage
+	cbSwitchTheme
+	cbRestGetStatsSummary
+	cbRestGetStatsSummaryPerm
+	cbRestGetSearchOptions
+	cbRestGetSearchOptionsPerm
 )
 
 func main() {}
@@ -103,31 +117,41 @@ func init() {
 		Upgrade:   upgrade,
 		Uninstall: uninstall,
 		Callbacks: []hs.Callback{
-			cbLogPage:                 logPage,
-			cbLoadLogPage:             loadLogPage,
-			cbSettingsPage:            settingsPage,
-			cbLoadSettingsPage:        loadSettingsPage,
-			cbSanitize:                sanitize,
-			cbDashboardWidget:         dashboardWidget,
-			cbSettingsLink:            settingsLink,
-			cbTransitionPostStatus:    transitionPostStatus,
-			cbDeletePost:              deletePost,
-			cbUserLogin:               userLogin,
-			cbUserLogout:              userLogout,
-			cbLoginFailed:             loginFailed,
-			cbActivatedPlugin:         activatedPlugin,
-			cbDeactivatedPlugin:       deactivatedPlugin,
-			cbUpdatedOption:           updatedOption,
-			cbTransitionCommentStatus: transitionCommentStatus,
-			cbDeleteComment:           deleteComment,
-			cbCreatedTerm:             createdTerm,
-			cbDeletedTerm:             deletedTerm,
-			cbEditedTerm:              editedTerm,
-			cbAddAttachment:           addAttachment,
-			cbDeleteAttachment:        deleteAttachment,
-			cbPurgeCron:               purgeCron,
-			cbRestGetEvents:           restGetEvents,
-			cbRestGetEventsPerm:       restGetEventsPerm,
+			cbLogPage:                  logPage,
+			cbLoadLogPage:              loadLogPage,
+			cbSettingsPage:             settingsPage,
+			cbLoadSettingsPage:         loadSettingsPage,
+			cbSanitize:                 sanitize,
+			cbDashboardWidget:          dashboardWidget,
+			cbSettingsLink:             settingsLink,
+			cbTransitionPostStatus:     transitionPostStatus,
+			cbDeletePost:               deletePost,
+			cbUserLogin:                userLogin,
+			cbUserLogout:               userLogout,
+			cbLoginFailed:              loginFailed,
+			cbActivatedPlugin:          activatedPlugin,
+			cbDeactivatedPlugin:        deactivatedPlugin,
+			cbUpdatedOption:            updatedOption,
+			cbTransitionCommentStatus:  transitionCommentStatus,
+			cbDeleteComment:            deleteComment,
+			cbCreatedTerm:              createdTerm,
+			cbDeletedTerm:              deletedTerm,
+			cbEditedTerm:               editedTerm,
+			cbAddAttachment:            addAttachment,
+			cbDeleteAttachment:         deleteAttachment,
+			cbPurgeCron:                purgeCron,
+			cbRestGetEvents:            restGetEvents,
+			cbRestGetEventsPerm:        restGetEventsPerm,
+			cbAdminEnqueue:             adminEnqueue,
+			cbStatsPage:                statsPage,
+			cbToolsPage:                toolsPage,
+			cbHelpPage:                 helpPage,
+			cbPromoPage:                promoPage,
+			cbSwitchTheme:              switchTheme,
+			cbRestGetStatsSummary:      restGetStatsSummary,
+			cbRestGetStatsSummaryPerm:  restGetStatsSummaryPerm,
+			cbRestGetSearchOptions:     restGetSearchOptions,
+			cbRestGetSearchOptionsPerm: restGetSearchOptionsPerm,
 		},
 	}
 	hs.Export(p)
@@ -146,13 +170,32 @@ func register() error {
 			return hs.AddMenuPage("", "Simple History", "Simple History", "manage_options",
 				menuPageSlug, cbLogPage, "dashicons-backup")
 		},
-		// Submenu: Settings
+		// Submenus matching PHP plugin hierarchy
 		func() error {
 			return hs.AddMenuPage(menuPageSlug, "Settings", "Settings", "manage_options",
 				settingsPageSlug, cbSettingsPage, "")
 		},
+		func() error {
+			return hs.AddMenuPage(menuPageSlug, "History Insights", "History Insights", "manage_options",
+				statsPageSlug, cbStatsPage, "")
+		},
+		func() error {
+			return hs.AddMenuPage(menuPageSlug, "Export & Tools", "Export & Tools", "manage_options",
+				toolsPageSlug, cbToolsPage, "")
+		},
+		func() error {
+			return hs.AddMenuPage(menuPageSlug, "Help & Support", "Help & Support", "manage_options",
+				helpPageSlug, cbHelpPage, "")
+		},
+		func() error {
+			return hs.AddMenuPage(menuPageSlug, "Get Premium", "Get Premium", "manage_options",
+				promoPageSlug, cbPromoPage, "")
+		},
 		func() error { return hs.AddAction(loadEventLog, cbLoadLogPage, 10, 0) },
 		func() error { return hs.AddAction(loadSettings, cbLoadSettingsPage, 10, 0) },
+
+		// Enqueue styles and scripts on our admin pages
+		func() error { return hs.AddAction("admin_enqueue_scripts", cbAdminEnqueue, 10, 1) },
 
 		// Settings registration
 		func() error { return hs.RegisterSetting(settingsGroup, optShowOnDashboard, cbSanitize) },
@@ -197,6 +240,9 @@ func register() error {
 		func() error { return hs.AddAction("add_attachment", cbAddAttachment, 10, 1) },
 		func() error { return hs.AddAction("delete_attachment", cbDeleteAttachment, 10, 1) },
 
+		// Theme logger
+		func() error { return hs.AddAction("switch_theme", cbSwitchTheme, 10, 2) },
+
 		// Purge cron
 		func() error { return hs.AddAction(cronPurgeHook, cbPurgeCron, 10, 0) },
 
@@ -206,6 +252,26 @@ func register() error {
 				cbRestGetEvents, cbRestGetEventsPerm,
 				`{"page":{"type":"integer","default":1},"per_page":{"type":"integer","default":20},"search":{"type":"string","default":""},"loggers":{"type":"string","default":""},"log_levels":{"type":"string","default":""}}`)
 		},
+		func() error {
+			return hs.RegisterRoute(restNamespace, "/stats/summary", []string{"GET"},
+				cbRestGetStatsSummary, cbRestGetStatsSummaryPerm, `{}`)
+		},
+		func() error {
+			return hs.RegisterRoute(restNamespace, "/search-options", []string{"GET"},
+				cbRestGetSearchOptions, cbRestGetSearchOptionsPerm, `{}`)
+		},
+	}
+
+	// Admin bar "View History" node (conditional on option)
+	showInAdminBar := true
+	if v, ok, _ := hs.GetOption(optShowInAdminBar); ok {
+		showInAdminBar = fromHost(v) == "1"
+	}
+	if showInAdminBar {
+		steps = append(steps, func() error {
+			return hs.AddBarNode("simple-history-view-history", "site-name",
+				"View History", "admin.php?page="+menuPageSlug, "edit_posts", "admin", 40)
+		})
 	}
 
 	// Dashboard widget (conditional on option)
@@ -799,6 +865,22 @@ func deleteAttachment(args []hs.Value) (hs.Value, error) {
 	return hs.Null(), nil
 }
 
+func switchTheme(args []hs.Value) (hs.Value, error) {
+	if len(args) < 1 {
+		return hs.Null(), nil
+	}
+	newTheme := fromHost(args[0])
+	oldTheme := ""
+	if len(args) >= 2 {
+		oldTheme = fromHost(args[1])
+	}
+	logEvent(sh.LoggerTheme, sh.LevelInfo, "theme_switched", []sh.Context{
+		{Key: "new_theme", Value: newTheme},
+		{Key: "old_theme", Value: oldTheme},
+	})
+	return hs.Null(), nil
+}
+
 func purgeCron([]hs.Value) (hs.Value, error) {
 	days := 60
 	if v, ok, _ := hs.GetOption(optRetentionDays); ok {
@@ -841,6 +923,77 @@ func restGetEvents(args []hs.Value) (hs.Value, error) {
 	}
 	result := queryEvents(q)
 	json := sh.EventsToJSON(result.Entries, result.Total, result.TotalPages, result.Page)
+	return hs.Response(200, json), nil
+}
+
+func restGetStatsSummaryPerm([]hs.Value) (hs.Value, error) {
+	if hs.Can("manage_options") {
+		return hs.Bool(true), nil
+	}
+	return hs.Bool(false), nil
+}
+
+func restGetStatsSummary([]hs.Value) (hs.Value, error) {
+	result := queryEvents(sh.LogQuery{Page: 1, PerPage: 10000})
+
+	userCount := 0
+	seenUsers := map[string]bool{}
+	loggerCounts := map[string]int{}
+	for _, e := range result.Entries {
+		if e.UserID != "" && !seenUsers[e.UserID] {
+			seenUsers[e.UserID] = true
+			userCount++
+		}
+		loggerCounts[e.Logger]++
+	}
+
+	json := `{"total":` + intStr64(int64(result.Total)) +
+		`,"users":` + intStr64(int64(userCount)) +
+		`,"loggers":{`
+	first := true
+	for logger, count := range loggerCounts {
+		if !first {
+			json += ","
+		}
+		json += sh.JSONString(logger) + ":" + intStr64(int64(count))
+		first = false
+	}
+	json += `}}`
+	return hs.Response(200, json), nil
+}
+
+func restGetSearchOptionsPerm([]hs.Value) (hs.Value, error) {
+	if hs.Can("edit_posts") {
+		return hs.Bool(true), nil
+	}
+	return hs.Bool(false), nil
+}
+
+func restGetSearchOptions([]hs.Value) (hs.Value, error) {
+	loggers := []string{
+		sh.LoggerPost, sh.LoggerUser, sh.LoggerPlugin, sh.LoggerTheme,
+		sh.LoggerOptions, sh.LoggerComment, sh.LoggerTerm, sh.LoggerMedia, sh.LoggerSelf,
+	}
+	levels := []string{
+		sh.LevelEmergency, sh.LevelAlert, sh.LevelCritical, sh.LevelError,
+		sh.LevelWarning, sh.LevelNotice, sh.LevelInfo, sh.LevelDebug,
+	}
+
+	json := `{"loggers":[`
+	for i, l := range loggers {
+		if i > 0 {
+			json += ","
+		}
+		json += sh.JSONString(l)
+	}
+	json += `],"levels":[`
+	for i, l := range levels {
+		if i > 0 {
+			json += ","
+		}
+		json += sh.JSONString(l)
+	}
+	json += `]}`
 	return hs.Response(200, json), nil
 }
 
@@ -956,6 +1109,150 @@ func indexOf(s, sub string) int {
 		}
 	}
 	return -1
+}
+
+// adminEnqueue registers and enqueues styles/scripts on Simple History pages.
+func adminEnqueue(args []hs.Value) (hs.Value, error) {
+	hookSuffix := ""
+	if len(args) > 0 {
+		hookSuffix = fromHost(args[0])
+	}
+
+	// Only enqueue on our own pages
+	if !isOurPage(hookSuffix) {
+		return hs.Null(), nil
+	}
+
+	version := "5.39.1"
+
+	steps := []func() error{
+		func() error { return hs.RegisterStyle("simple_history_variables", "css/variables.css", nil, version) },
+		func() error { return hs.EnqueueStyle("simple_history_variables") },
+		func() error {
+			return hs.RegisterStyle("simple_history_styles", "css/styles.css", []string{"simple_history_variables"}, version)
+		},
+		func() error { return hs.EnqueueStyle("simple_history_styles") },
+		func() error { return hs.RegisterStyle("simple_history_icons", "css/icons.css", nil, version) },
+		func() error { return hs.EnqueueStyle("simple_history_icons") },
+		func() error {
+			return hs.RegisterStyle("simple_history_utility_styles", "css/utility-classes.css", nil, version)
+		},
+		func() error { return hs.EnqueueStyle("simple_history_utility_styles") },
+	}
+
+	// Sidebar CSS on event log page
+	if indexOf(hookSuffix, menuPageSlug) >= 0 {
+		steps = append(steps,
+			func() error {
+				return hs.RegisterStyle("simple-history-insights-sidebar", "css/simple-history-insights-sidebar.css", nil, version)
+			},
+			func() error { return hs.EnqueueStyle("simple-history-insights-sidebar") },
+			func() error {
+				return hs.RegisterScript("simple_history_chart_js", "js/chart.4.4.8.min.js", []string{"jquery"}, version, true)
+			},
+			func() error { return hs.EnqueueScript("simple_history_chart_js") },
+			func() error {
+				return hs.RegisterScript("simple-history-insights-sidebar", "js/simple-history-insights-sidebar.js",
+					[]string{"jquery", "simple_history_chart_js"}, version, true)
+			},
+			func() error { return hs.EnqueueScript("simple-history-insights-sidebar") },
+		)
+	}
+
+	// Stats page CSS/JS
+	if indexOf(hookSuffix, statsPageSlug) >= 0 {
+		steps = append(steps,
+			func() error {
+				return hs.RegisterStyle("simple-history-stats", "css/simple-history-stats.css", nil, version)
+			},
+			func() error { return hs.EnqueueStyle("simple-history-stats") },
+			func() error {
+				return hs.RegisterScript("simple_history_chart_js", "js/chart.4.4.8.min.js", []string{"jquery"}, version, true)
+			},
+			func() error { return hs.EnqueueScript("simple_history_chart_js") },
+			func() error {
+				return hs.RegisterScript("simple-history-stats-js", "js/simple-history-stats.js", nil, version, true)
+			},
+			func() error { return hs.EnqueueScript("simple-history-stats-js") },
+		)
+	}
+
+	// jQuery scripts.js on all our pages
+	steps = append(steps,
+		func() error {
+			return hs.RegisterScript("simple_history_script", "js/scripts.js", []string{"jquery"}, version, true)
+		},
+		func() error { return hs.EnqueueScript("simple_history_script") },
+	)
+
+	for _, step := range steps {
+		if err := step(); err != nil {
+			return hs.Null(), err
+		}
+	}
+	return hs.Null(), nil
+}
+
+func isOurPage(hookSuffix string) bool {
+	slugs := []string{menuPageSlug, settingsPageSlug, statsPageSlug, toolsPageSlug, helpPageSlug, promoPageSlug}
+	for _, s := range slugs {
+		if indexOf(hookSuffix, s) >= 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// Submenu page callbacks
+
+func statsPage([]hs.Value) (hs.Value, error) {
+	retDays := 60
+	if v, ok, _ := hs.GetOption(optRetentionDays); ok {
+		if n := atoi(fromHost(v)); n > 0 {
+			retDays = n
+		}
+	}
+
+	result := queryEvents(sh.LogQuery{Page: 1, PerPage: 1000})
+	settingsURL, _ := hs.Get("admin_url", hs.Text("admin.php?page="+settingsPageSlug))
+	html := sh.StatsPage(result.Entries, result.Total, fromHost(settingsURL), retDays, menuPageSlug)
+	return hs.Text(html), nil
+}
+
+func toolsPage([]hs.Value) (hs.Value, error) {
+	settingsURL, _ := hs.Get("admin_url", hs.Text("admin.php?page="+settingsPageSlug))
+	retDays := 60
+	if v, ok, _ := hs.GetOption(optRetentionDays); ok {
+		if n := atoi(fromHost(v)); n > 0 {
+			retDays = n
+		}
+	}
+	html := sh.ToolsPage(fromHost(settingsURL), retDays, menuPageSlug)
+	return hs.Text(html), nil
+}
+
+func helpPage([]hs.Value) (hs.Value, error) {
+	settingsURL, _ := hs.Get("admin_url", hs.Text("admin.php?page="+settingsPageSlug))
+	retDays := 60
+	if v, ok, _ := hs.GetOption(optRetentionDays); ok {
+		if n := atoi(fromHost(v)); n > 0 {
+			retDays = n
+		}
+	}
+	html := sh.HelpPage(fromHost(settingsURL), retDays, menuPageSlug)
+	return hs.Text(html), nil
+}
+
+func promoPage([]hs.Value) (hs.Value, error) {
+	settingsURL, _ := hs.Get("admin_url", hs.Text("admin.php?page="+settingsPageSlug))
+	retDays := 60
+	if v, ok, _ := hs.GetOption(optRetentionDays); ok {
+		if n := atoi(fromHost(v)); n > 0 {
+			retDays = n
+		}
+	}
+	html := sh.PromoPage(fromHost(settingsURL), retDays, menuPageSlug)
+	return hs.Text(html), nil
 }
 
 func extractQueryParam(uri, param string) string {

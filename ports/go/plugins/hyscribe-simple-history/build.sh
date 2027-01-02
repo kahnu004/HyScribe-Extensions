@@ -69,6 +69,17 @@ cp THIRD-PARTY-NOTICES "$package/public/"
 cp "$work/extension.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
 
+# 5b. Copy public/ assets (CSS, JS, SVG, images) into the package.
+#     These are the original PHP plugin's files committed to the repo.
+(
+  cd "$here"
+  sha256sum --check --quiet --strict public.sha256
+  while read -r _ file; do
+    mkdir -p "$package/$(dirname "$file")"
+    cp "$file" "$package/$file"
+  done < public.sha256
+)
+
 # 6. A reproducible zip: every file dated SOURCE_DATE_EPOCH, in a fixed order,
 #    no folder entries and no extra attributes.
 find "$package" -type f -exec chmod 0644 {} +

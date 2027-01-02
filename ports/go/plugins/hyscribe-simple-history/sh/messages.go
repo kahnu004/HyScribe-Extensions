@@ -100,6 +100,14 @@ var MediaMessages = map[string]string{
 	"attachment_deleted": "Deleted \"{attachment_title}\"",
 }
 
+// ThemeMessages are the messages for the theme logger.
+var ThemeMessages = map[string]string{
+	"theme_switched":  "Switched theme to \"{new_theme}\" from \"{old_theme}\"",
+	"theme_installed": "Installed theme \"{theme_name}\"",
+	"theme_updated":   "Updated theme \"{theme_name}\"",
+	"theme_deleted":   "Deleted theme \"{theme_name}\"",
+}
+
 // SelfMessages are the messages for the self-logger.
 var SelfMessages = map[string]string{
 	"cleared_log":   "Cleared the log",
@@ -125,6 +133,8 @@ func MessageForKey(logger, key string) string {
 		msgs = TermMessages
 	case LoggerMedia:
 		msgs = MediaMessages
+	case LoggerTheme:
+		msgs = ThemeMessages
 	case LoggerSelf:
 		msgs = SelfMessages
 	}

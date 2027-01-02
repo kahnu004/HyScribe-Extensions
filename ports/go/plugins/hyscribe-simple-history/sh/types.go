@@ -95,4 +95,5 @@ const (
 	LoggerTerm    = "SimpleCategoriesLogger"
 	LoggerMedia   = "SimpleMediaLogger"
 	LoggerSelf    = "SimpleHistoryLogger"
+	LoggerTheme   = "SimpleThemeLogger"
 )
