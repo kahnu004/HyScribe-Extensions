@@ -642,7 +642,13 @@ func settingsPage([]hs.Value) (hs.Value, error) {
 	if tab == "" {
 		tab = "general"
 	}
-	html := sh.SettingsPage(settingsFields, s, menuPageSlug, tab)
+	// Read the site admin email from the admin_email option (declared in
+	// the manifest's [capabilities] options).
+	adminEmail := ""
+	if v, ok, _ := hs.GetOption("admin_email"); ok {
+		adminEmail = fromHost(v)
+	}
+	html := sh.SettingsPage(settingsFields, s, menuPageSlug, tab, adminEmail)
 	return hs.Text(html), nil
 }
 

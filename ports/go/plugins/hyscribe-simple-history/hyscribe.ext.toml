@@ -16,6 +16,7 @@ plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
 options = [
+    "admin_email",
     "simple_history_db_version",
     "simple_history_pager_size",
     "simple_history_pager_size_dashboard",

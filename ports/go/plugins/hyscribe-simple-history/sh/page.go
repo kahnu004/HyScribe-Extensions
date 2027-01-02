@@ -352,7 +352,7 @@ func LogPage(entries []LogEntry, total, page, perPage int, clearNonce, settingsU
 }
 
 // SettingsPage renders the settings page with tab switching.
-func SettingsPage(settingsFields string, s Settings, menuSlug, activeTab string) string {
+func SettingsPage(settingsFields string, s Settings, menuSlug, activeTab, adminEmail string) string {
 	settingsURL := "admin?page=simple_history_settings_page"
 	html := pageHeader(menuSlug, settingsURL, s.RetentionDays, "settings")
 
@@ -385,7 +385,7 @@ func SettingsPage(settingsFields string, s Settings, menuSlug, activeTab string)
 	case "general":
 		html += settingsTabGeneral(settingsFields, s)
 	case "email_reports":
-		html += settingsTabEmailReports(settingsFields, s)
+		html += settingsTabEmailReports(settingsFields, s, adminEmail)
 	case "message_control":
 		html += settingsTabMessageControl()
 	case "failed_logins":
@@ -456,7 +456,7 @@ func settingsTabGeneral(settingsFields string, s Settings) string {
 	return html
 }
 
-func settingsTabEmailReports(settingsFields string, s Settings) string {
+func settingsTabEmailReports(settingsFields string, s Settings, adminEmail string) string {
 	html := `<form method="post" action="options.php">`
 	html += settingsFields
 	html += `<div class="sh-SettingsCard">`
@@ -480,7 +480,11 @@ func settingsTabEmailReports(settingsFields string, s Settings) string {
 
 	// Recipients section
 	html += `<tr><th scope="row"><span class="dashicons dashicons-groups" style="color:#646970;margin-right:6px;"></span> Recipients</th><td>`
-	html += `<label><input type="checkbox" name="simple_history_email_report_include_admin" value="1"` + checked(s.EmailReportAdmin) + `> Site admin</label>`
+	adminLabel := "Site admin"
+	if adminEmail != "" {
+		adminLabel = "Site admin (" + EscHTML(adminEmail) + ")"
+	}
+	html += `<label><input type="checkbox" name="simple_history_email_report_include_admin" value="1"` + checked(s.EmailReportAdmin) + `> ` + adminLabel + `</label>`
 	html += `<p style="color:#646970;margin-top:4px;">Follows the admin email in <a href="options-general.php">Settings &rarr; General</a>.</p>`
 	html += `<p style="margin-top:12px;">Also send to</p>`
 	html += `<textarea name="simple_history_email_report_recipients" rows="3" cols="40" style="width:100%;max-width:400px;" placeholder="One email address per line.">` + EscHTML(s.EmailReportRecipients) + `</textarea>`

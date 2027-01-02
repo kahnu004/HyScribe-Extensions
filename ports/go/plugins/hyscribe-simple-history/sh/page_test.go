@@ -136,7 +136,7 @@ func TestSettingsLink(t *testing.T) {
 
 func TestSettingsPage(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page", "general")
+	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page", "general", "admin@example.com")
 	if !strings.Contains(html, "Simple History") {
 		t.Fatalf("expected header title")
 	}
@@ -162,7 +162,7 @@ func TestSettingsPage(t *testing.T) {
 
 func TestSettingsPage_Tabs(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page", "general")
+	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page", "general", "admin@example.com")
 	tabs := []string{"General", "Email Reports", "Message Control", "Failed login attempts", "Alerts", "Log Forwarding", "Privacy"}
 	for _, tab := range tabs {
 		if !strings.Contains(html, tab) {
@@ -176,7 +176,7 @@ func TestSettingsPage_Tabs(t *testing.T) {
 
 func TestSettingsPage_EmailTab(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page", "email_reports")
+	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page", "email_reports", "admin@example.com")
 	if !strings.Contains(html, "Email Reports") {
 		t.Fatalf("expected email reports heading")
 	}
@@ -192,11 +192,14 @@ func TestSettingsPage_EmailTab(t *testing.T) {
 	if !strings.Contains(html, "options.php") {
 		t.Fatalf("expected form action to options.php")
 	}
+	if !strings.Contains(html, "admin@example.com") {
+		t.Fatalf("expected admin email next to Site admin checkbox")
+	}
 }
 
 func TestSettingsPage_PrivacyTab(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("", s, "simple_history_admin_menu_page", "privacy")
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "privacy", "")
 	if !strings.Contains(html, "Compliance") {
 		t.Fatalf("expected compliance heading")
 	}
@@ -210,7 +213,7 @@ func TestSettingsPage_PrivacyTab(t *testing.T) {
 
 func TestSettingsPage_MessageControl(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("", s, "simple_history_admin_menu_page", "message_control")
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "message_control", "")
 	if !strings.Contains(html, "Message Control") {
 		t.Fatalf("expected Message Control heading")
 	}
@@ -224,7 +227,7 @@ func TestSettingsPage_MessageControl(t *testing.T) {
 
 func TestSettingsPage_FailedLogins(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("", s, "simple_history_admin_menu_page", "failed_logins")
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "failed_logins", "")
 	if !strings.Contains(html, "Failed Login Attempts") {
 		t.Fatalf("expected heading")
 	}
@@ -241,7 +244,7 @@ func TestSettingsPage_FailedLogins(t *testing.T) {
 
 func TestSettingsPage_Alerts(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("", s, "simple_history_admin_menu_page", "alerts")
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "alerts", "")
 	if !strings.Contains(html, "Destinations") {
 		t.Fatalf("expected destinations section")
 	}
@@ -255,7 +258,7 @@ func TestSettingsPage_Alerts(t *testing.T) {
 
 func TestSettingsPage_LogForwarding(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("", s, "simple_history_admin_menu_page", "log_forwarding")
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "log_forwarding", "")
 	if !strings.Contains(html, "Syslog") {
 		t.Fatalf("expected syslog teaser")
 	}
@@ -266,7 +269,7 @@ func TestSettingsPage_LogForwarding(t *testing.T) {
 
 func TestSettingsPage_Licences(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("", s, "simple_history_admin_menu_page", "licences")
+	html := SettingsPage("", s, "simple_history_admin_menu_page", "licences", "")
 	if !strings.Contains(html, "License information") {
 		t.Fatalf("expected licence heading")
 	}
