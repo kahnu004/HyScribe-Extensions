@@ -417,11 +417,11 @@ func queryEvents(q sh.LogQuery) sh.LogResult {
 		// Fetch contexts for this event
 		ctxRows, _, _ := hs.Query(sh.SelectContextsSQL(contextsTable), hs.Int(int64(atoi(entry.ID))))
 		for _, cr := range ctxRows {
-			entry.Contexts = append(entry.Contexts, sh.Context{Key: cr["key"], Value: cr["value"]})
-			if cr["key"] == "_user_id" {
+			entry.Contexts = append(entry.Contexts, sh.Context{Key: cr["context_key"], Value: cr["value"]})
+			if cr["context_key"] == "_user_id" {
 				entry.UserID = cr["value"]
 			}
-			if cr["key"] == "_server_remote_addr" {
+			if cr["context_key"] == "_server_remote_addr" {
 				entry.IPAddress = cr["value"]
 			}
 		}

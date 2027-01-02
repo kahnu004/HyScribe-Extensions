@@ -18,9 +18,7 @@ func TestCreateEventsSQL(t *testing.T) {
 	if !strings.Contains(sql, "PRIMARY KEY  (id)") {
 		t.Fatalf("missing PRIMARY KEY: %s", sql)
 	}
-	if !strings.Contains(sql, "KEY loggerdate (logger,date)") {
-		t.Fatalf("missing loggerdate index: %s", sql)
-	}
+	// Secondary indexes removed: HyScribe's dbDelta does not support them.
 }
 
 func TestCreateContextsSQL(t *testing.T) {
@@ -31,9 +29,7 @@ func TestCreateContextsSQL(t *testing.T) {
 	if !strings.Contains(sql, "history_id bigint(20) unsigned NOT NULL") {
 		t.Fatalf("missing history_id column: %s", sql)
 	}
-	if !strings.Contains(sql, "KEY history_id (history_id)") {
-		t.Fatalf("missing history_id index: %s", sql)
-	}
+	// Secondary indexes removed: HyScribe's dbDelta does not support them.
 }
 
 func TestInsertEventSQL(t *testing.T) {

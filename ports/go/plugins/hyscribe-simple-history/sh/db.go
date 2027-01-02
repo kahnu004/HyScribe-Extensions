@@ -12,23 +12,19 @@ func CreateEventsSQL(table, charsetCollate string) string {
   message varchar(255) DEFAULT NULL,
   occasionsID varchar(32) DEFAULT NULL,
   initiator varchar(16) DEFAULT NULL,
-  PRIMARY KEY  (id),
-  KEY date (date),
-  KEY loggerdate (logger,date)
+  PRIMARY KEY  (id)
 ) ` + charsetCollate + ";"
 }
 
 // CreateContextsSQL returns the CREATE TABLE for the contexts table.
 func CreateContextsSQL(table, charsetCollate string) string {
-	return "CREATE TABLE " + table + ` (
-  context_id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  history_id bigint(20) unsigned NOT NULL,
-  ` + "`key`" + ` varchar(255) DEFAULT NULL,
-  value longtext,
-  PRIMARY KEY  (context_id),
-  KEY history_id (history_id),
-  KEY ` + "`key`" + ` (` + "`key`" + `(191))
-) ` + charsetCollate + ";"
+	return "CREATE TABLE " + table + " (\n" +
+		"  context_id bigint(20) unsigned NOT NULL AUTO_INCREMENT,\n" +
+		"  history_id bigint(20) unsigned NOT NULL,\n" +
+		"  context_key varchar(255) DEFAULT NULL,\n" +
+		"  value longtext,\n" +
+		"  PRIMARY KEY  (context_id)\n" +
+		") " + charsetCollate + ";"
 }
 
 // InsertEventSQL returns the INSERT statement for a new event.
@@ -41,7 +37,7 @@ func InsertEventSQL(table string) string {
 // InsertContextSQL returns the INSERT statement for a context row.
 // Caller must supply bound parameters for history_id, key, and value.
 func InsertContextSQL(table string) string {
-	return "INSERT INTO " + table + " (history_id, `key`, value) VALUES (%d, %s, %s)"
+	return "INSERT INTO " + table + " (history_id, context_key, value) VALUES (%d, %s, %s)"
 }
 
 // SelectEventsSQL returns the SELECT statement for querying events.
@@ -117,7 +113,7 @@ func CountEventsSQL(eventsTable string) string {
 
 // SelectContextsSQL returns the query to fetch contexts for a given event ID.
 func SelectContextsSQL(contextsTable string) string {
-	return "SELECT `key`, value FROM " + contextsTable + " WHERE history_id = %d"
+	return "SELECT context_key, value FROM " + contextsTable + " WHERE history_id = %d"
 }
 
 // PurgeSQL returns the DELETE for events older than a given number of days.
