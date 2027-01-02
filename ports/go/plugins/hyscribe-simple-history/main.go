@@ -432,13 +432,14 @@ func logEvent(logger, level, message string, contexts []sh.Context) {
 	if userID > 0 {
 		uid := intStr64(userID)
 		contexts = append(contexts, sh.Context{Key: "_user_id", Value: uid})
-		// Query the users table directly for login and email
-		uSQL := "SELECT user_login, user_email FROM " + hs.Table("users") + " WHERE ID = " + uid
+		// Get user info via user meta (nickname) and the users table
+		if nick := hs.UserMeta(userID, "nickname"); nick != "" {
+			contexts = append(contexts, sh.Context{Key: "_user_login", Value: nick})
+		}
+		// Try the users table for email
+		uSQL := "SELECT user_email FROM " + hs.Table("users") + " WHERE ID = " + uid
 		uRows, _, _ := hs.QueryNoArgs(uSQL)
 		if len(uRows) > 0 {
-			if v := uRows[0]["user_login"]; v != "" {
-				contexts = append(contexts, sh.Context{Key: "_user_login", Value: v})
-			}
 			if v := uRows[0]["user_email"]; v != "" {
 				contexts = append(contexts, sh.Context{Key: "_user_email", Value: v})
 			}
@@ -536,16 +537,19 @@ func queryEvents(q sh.LogQuery) sh.LogResult {
 			}
 		}
 
-		// For events without stored login, query the users table directly
+		// For events without stored login, try user meta then users table
 		if entry.UserID != "" && entry.UserLogin == "" {
-			uSQL := "SELECT user_login, user_email FROM " + hs.Table("users") + " WHERE ID = " + intStr64(int64(atoi(entry.UserID)))
-			uRows, _, _ := hs.QueryNoArgs(uSQL)
-			if len(uRows) > 0 {
-				if v := uRows[0]["user_login"]; v != "" {
-					entry.UserLogin = v
-				}
-				if v := uRows[0]["user_email"]; v != "" {
-					entry.UserEmail = v
+			uid := int64(atoi(entry.UserID))
+			if nick := hs.UserMeta(uid, "nickname"); nick != "" {
+				entry.UserLogin = nick
+			}
+			if entry.UserEmail == "" {
+				uSQL := "SELECT user_email FROM " + hs.Table("users") + " WHERE ID = " + intStr64(uid)
+				uRows, _, _ := hs.QueryNoArgs(uSQL)
+				if len(uRows) > 0 {
+					if v := uRows[0]["user_email"]; v != "" {
+						entry.UserEmail = v
+					}
 				}
 			}
 		}

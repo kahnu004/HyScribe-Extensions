@@ -19,6 +19,7 @@ import (
 	"hyscribe-simple-history/internal/hyscribe/sdk/db"
 	"hyscribe-simple-history/internal/hyscribe/sdk/guest"
 	"hyscribe-simple-history/internal/hyscribe/sdk/hooks"
+	"hyscribe-simple-history/internal/hyscribe/sdk/meta"
 	"hyscribe-simple-history/internal/hyscribe/sdk/options"
 	"hyscribe-simple-history/internal/hyscribe/sdk/rest"
 	"hyscribe-simple-history/internal/hyscribe/sdk/superglobals"
@@ -378,6 +379,25 @@ func NextScheduled(hook string) int64 {
 		return *v
 	}
 	return 0
+}
+
+// User Meta
+
+// UserMeta returns a single user meta value, "" if not found.
+func UserMeta(userID int64, key string) string {
+	r := meta.Get(types.ObjectKindUser, uint64(userID), key)
+	if e := r.Err(); e != nil {
+		return ""
+	}
+	list := r.OK().Slice()
+	if len(list) == 0 {
+		return ""
+	}
+	v := list[0]
+	if v.F0 == KindText || v.F0 == KindJSON {
+		return v.F3
+	}
+	return ""
 }
 
 // Admin Bar

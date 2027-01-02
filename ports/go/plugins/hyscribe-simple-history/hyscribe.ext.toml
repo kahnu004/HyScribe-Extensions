@@ -80,6 +80,7 @@ client = true
 [users]
 profiles = true
 queries = true
+meta = ["nickname", "display_name", "first_name", "last_name"]
 
 [admin]
 dashboard_widgets = ["simple_history_dashboard_widget"]
