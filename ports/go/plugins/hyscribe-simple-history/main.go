@@ -28,6 +28,9 @@ const (
 	optExperimental     = "simple_history_experimental_features_enabled"
 	optReactions        = "simple_history_reactions_enabled"
 	optWelcomeSeen      = "simple_history_welcome_message_seen"
+	optEmailEnabled     = "simple_history_email_report_enabled"
+	optEmailAdmin       = "simple_history_email_report_include_admin"
+	optEmailRecipients  = "simple_history_email_report_recipients"
 
 	// Menu slugs matching the PHP plugin exactly.
 	menuPageSlug     = "simple_history_admin_menu_page"
@@ -204,6 +207,9 @@ func register() error {
 		func() error { return hs.RegisterSetting(settingsGroup, optPagerSize, cbSanitize) },
 		func() error { return hs.RegisterSetting(settingsGroup, optPagerSizeDash, cbSanitize) },
 		func() error { return hs.RegisterSetting(settingsGroup, optRetentionDays, cbSanitize) },
+		func() error { return hs.RegisterSetting(settingsGroup, optEmailEnabled, cbSanitize) },
+		func() error { return hs.RegisterSetting(settingsGroup, optEmailAdmin, cbSanitize) },
+		func() error { return hs.RegisterSetting(settingsGroup, optEmailRecipients, cbSanitize) },
 
 		// Plugin action links
 		func() error {
@@ -1067,6 +1073,15 @@ func loadSettings() sh.Settings {
 		if n := atoi(fromHost(v)); n > 0 {
 			s.RetentionDays = n
 		}
+	}
+	if v, ok, _ := hs.GetOption(optEmailEnabled); ok {
+		s.EmailReportEnabled = fromHost(v) == "1"
+	}
+	if v, ok, _ := hs.GetOption(optEmailAdmin); ok {
+		s.EmailReportAdmin = fromHost(v) == "1"
+	}
+	if v, ok, _ := hs.GetOption(optEmailRecipients); ok {
+		s.EmailReportRecipients = fromHost(v)
 	}
 	return s
 }

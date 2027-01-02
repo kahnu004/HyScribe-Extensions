@@ -176,15 +176,21 @@ func TestSettingsPage_Tabs(t *testing.T) {
 
 func TestSettingsPage_EmailTab(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("", s, "simple_history_admin_menu_page", "email_reports")
+	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page", "email_reports")
 	if !strings.Contains(html, "Email Reports") {
 		t.Fatalf("expected email reports heading")
 	}
 	if !strings.Contains(html, "Enable weekly digest") {
 		t.Fatalf("expected enable checkbox")
 	}
-	if !strings.Contains(html, "Recipients") {
-		t.Fatalf("expected recipients section")
+	if !strings.Contains(html, "simple_history_email_report_enabled") {
+		t.Fatalf("expected option name for enable")
+	}
+	if !strings.Contains(html, "simple_history_email_report_recipients") {
+		t.Fatalf("expected option name for recipients")
+	}
+	if !strings.Contains(html, "options.php") {
+		t.Fatalf("expected form action to options.php")
 	}
 }
 

@@ -7,12 +7,15 @@ import "sort"
 // DefaultSettings returns the default settings matching the PHP plugin.
 func DefaultSettings() Settings {
 	return Settings{
-		ShowOnDashboard:    true,
-		ShowInAdminBar:     true,
-		MenuPageLocation:   "top",
-		PagerSize:          20,
-		PagerSizeDashboard: 5,
-		RetentionDays:      60,
+		ShowOnDashboard:       true,
+		ShowInAdminBar:        true,
+		MenuPageLocation:      "top",
+		PagerSize:             20,
+		PagerSizeDashboard:    5,
+		RetentionDays:         60,
+		EmailReportEnabled:    false,
+		EmailReportAdmin:      true,
+		EmailReportRecipients: "",
 	}
 }
 
@@ -303,7 +306,7 @@ func SettingsPage(settingsFields string, s Settings, menuSlug, activeTab string)
 	case "general":
 		html += settingsTabGeneral(settingsFields, s)
 	case "email_reports":
-		html += settingsTabEmailReports()
+		html += settingsTabEmailReports(settingsFields, s)
 	case "message_control":
 		html += settingsTabTeaser("Message Control",
 			"Control which events are logged and which are ignored.",
@@ -383,15 +386,17 @@ func settingsTabGeneral(settingsFields string, s Settings) string {
 	return html
 }
 
-func settingsTabEmailReports() string {
-	html := `<div class="sh-SettingsCard">`
+func settingsTabEmailReports(settingsFields string, s Settings) string {
+	html := `<form method="post" action="options.php">`
+	html += settingsFields
+	html += `<div class="sh-SettingsCard">`
 	html += `<h2><span class="dashicons dashicons-email"></span> Email Reports (Weekly Activity Digest)</h2>`
 	html += `<p style="color:#646970;">Stay on top of your site without logging in.</p>`
 	html += `<table class="form-table"><tbody>`
 
 	// Enable section
 	html += `<tr><th scope="row"><span class="dashicons dashicons-email-alt" style="color:#646970;margin-right:6px;"></span> Enable</th><td>`
-	html += `<label><input type="checkbox" name="simple_history_email_report_enabled" value="1"> Enable weekly digest</label>`
+	html += `<label><input type="checkbox" name="simple_history_email_report_enabled" value="1"` + checked(s.EmailReportEnabled) + `> Enable weekly digest</label>`
 	html += `<p style="margin-top:12px;">Every Monday, get a summary of:</p>`
 	html += `<ul style="list-style:none;padding:0;margin:8px 0;">`
 	html += `<li style="padding:4px 0;"><span class="dashicons dashicons-yes" style="color:#3f9349;"></span> Total event count and daily breakdown</li>`
@@ -405,10 +410,10 @@ func settingsTabEmailReports() string {
 
 	// Recipients section
 	html += `<tr><th scope="row"><span class="dashicons dashicons-groups" style="color:#646970;margin-right:6px;"></span> Recipients</th><td>`
-	html += `<label><input type="checkbox" name="simple_history_email_report_include_admin" value="1" checked="checked"> Site admin</label>`
+	html += `<label><input type="checkbox" name="simple_history_email_report_include_admin" value="1"` + checked(s.EmailReportAdmin) + `> Site admin</label>`
 	html += `<p style="color:#646970;margin-top:4px;">Follows the admin email in <a href="options-general.php">Settings &rarr; General</a>.</p>`
 	html += `<p style="margin-top:12px;">Also send to</p>`
-	html += `<textarea name="simple_history_email_report_recipients" rows="3" cols="40" style="width:100%;max-width:400px;" placeholder="One email address per line."></textarea>`
+	html += `<textarea name="simple_history_email_report_recipients" rows="3" cols="40" style="width:100%;max-width:400px;" placeholder="One email address per line.">` + EscHTML(s.EmailReportRecipients) + `</textarea>`
 	html += `<p style="color:#646970;">One email address per line.</p>`
 	html += `</td></tr>`
 
@@ -420,6 +425,7 @@ func settingsTabEmailReports() string {
 
 	html += `</tbody></table></div>`
 	html += `<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Save Changes"></p>`
+	html += `</form>`
 	return html
 }
 

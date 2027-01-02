@@ -56,12 +56,15 @@ type LogResult struct {
 
 // Settings holds the plugin settings, matching the PHP plugin's option names.
 type Settings struct {
-	ShowOnDashboard    bool
-	ShowInAdminBar     bool
-	MenuPageLocation   string
-	PagerSize          int
-	PagerSizeDashboard int
-	RetentionDays      int
+	ShowOnDashboard       bool
+	ShowInAdminBar        bool
+	MenuPageLocation      string
+	PagerSize             int
+	PagerSizeDashboard    int
+	RetentionDays         int
+	EmailReportEnabled    bool
+	EmailReportAdmin      bool
+	EmailReportRecipients string
 }
 
 // LogLevel constants.
