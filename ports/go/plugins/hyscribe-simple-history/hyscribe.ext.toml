@@ -77,6 +77,10 @@ namespaces = ["simple-history/v1"]
 [request]
 client = true
 
+[users]
+profiles = true
+queries = true
+
 [admin]
 dashboard_widgets = ["simple_history_dashboard_widget"]
 bar_nodes = ["simple-history-view-history"]

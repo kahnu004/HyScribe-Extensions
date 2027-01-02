@@ -423,7 +423,16 @@ func logEvent(logger, level, message string, contexts []sh.Context) {
 
 	userID := hs.CurrentUser()
 	if userID > 0 {
-		contexts = append(contexts, sh.Context{Key: "_user_id", Value: intStr64(userID)})
+		uid := intStr64(userID)
+		contexts = append(contexts, sh.Context{Key: "_user_id", Value: uid})
+		login := hostText("get_user_field", hs.Text("user_login"), hs.Int(userID))
+		if login != "" {
+			contexts = append(contexts, sh.Context{Key: "_user_login", Value: login})
+		}
+		email := hostText("get_user_field", hs.Text("user_email"), hs.Int(userID))
+		if email != "" {
+			contexts = append(contexts, sh.Context{Key: "_user_email", Value: email})
+		}
 	}
 
 	ip := hs.Server("REMOTE_ADDR")
@@ -503,6 +512,24 @@ func queryEvents(q sh.LogQuery) sh.LogResult {
 			}
 			if cr["context_key"] == "_server_remote_addr" {
 				entry.IPAddress = cr["value"]
+			}
+			if cr["context_key"] == "_user_login" {
+				entry.UserLogin = cr["value"]
+			}
+			if cr["context_key"] == "_user_email" {
+				entry.UserEmail = cr["value"]
+			}
+		}
+
+		// Look up user login and email from the user ID if not in context
+		if entry.UserID != "" && entry.UserLogin == "" {
+			login := hostText("get_user_field", hs.Text("user_login"), hs.Int(int64(atoi(entry.UserID))))
+			if login != "" {
+				entry.UserLogin = login
+			}
+			email := hostText("get_user_field", hs.Text("user_email"), hs.Int(int64(atoi(entry.UserID))))
+			if email != "" {
+				entry.UserEmail = email
 			}
 		}
 
@@ -1185,10 +1212,12 @@ func adminEnqueue(args []hs.Value) (hs.Value, error) {
 		func() error { return hs.EnqueueScript("simple_history_script") },
 	)
 
+	// Silently ignore errors: the host may not serve assets.Register yet
+	// (v0.2.17 returns "not served by this host yet"). The inline CSS in
+	// pageCSS() provides a fallback. When a future runtime serves assets
+	// the enqueued originals will layer on top.
 	for _, step := range steps {
-		if err := step(); err != nil {
-			return hs.Null(), err
-		}
+		_ = step()
 	}
 	return hs.Null(), nil
 }
