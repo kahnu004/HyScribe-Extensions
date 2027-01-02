@@ -54,15 +54,13 @@ type LogResult struct {
 	Page       int
 }
 
-// Settings holds the plugin settings.
+// Settings holds the plugin settings, matching the PHP plugin's option names.
 type Settings struct {
 	ShowOnDashboard    bool
-	ShowAsPage         bool
 	ShowInAdminBar     bool
+	MenuPageLocation   string
 	PagerSize          int
 	PagerSizeDashboard int
-	EnableRSSFeed      bool
-	RSSSecret          string
 	RetentionDays      int
 }
 

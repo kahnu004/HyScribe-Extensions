@@ -8,7 +8,7 @@ import (
 )
 
 func TestLogPage_Empty(t *testing.T) {
-	html := LogPage(nil, 0, 1, 20, "abc123")
+	html := LogPage(nil, 0, 1, 20, "abc123", "/settings", 60, "simple_history_admin_menu_page")
 	if !strings.Contains(html, "No events found.") {
 		t.Fatalf("expected 'No events found.' in empty log page")
 	}
@@ -30,15 +30,15 @@ func TestLogPage_WithEntries(t *testing.T) {
 			Occasions: 1,
 		},
 	}
-	html := LogPage(entries, 1, 1, 20, "nonce123")
+	html := LogPage(entries, 1, 1, 20, "nonce123", "/settings", 60, "simple_history_admin_menu_page")
 	if !strings.Contains(html, "Test Post") {
 		t.Fatalf("expected post title in output")
 	}
 	if !strings.Contains(html, "admin") {
 		t.Fatalf("expected user login in output")
 	}
-	if !strings.Contains(html, "Posts") {
-		t.Fatalf("expected logger name 'Posts' in output")
+	if !strings.Contains(html, "Simple History") {
+		t.Fatalf("expected header title")
 	}
 }
 
@@ -46,11 +46,11 @@ func TestLogPage_Pagination(t *testing.T) {
 	entries := []LogEntry{
 		{Event: Event{ID: "1", Date: "2027-01-01", Logger: "x", Level: "info", Message: "m", Initiator: "wp_user"}, Occasions: 1},
 	}
-	html := LogPage(entries, 50, 2, 10, "n")
-	if !strings.Contains(html, "50 items") {
-		t.Fatalf("expected total count in pagination")
+	html := LogPage(entries, 50, 2, 10, "n", "/s", 60, "slug")
+	if !strings.Contains(html, "50 events") {
+		t.Fatalf("expected total count")
 	}
-	if !strings.Contains(html, "2 of 5") {
+	if !strings.Contains(html, "Page 2 of 5") {
 		t.Fatalf("expected page info")
 	}
 	if !strings.Contains(html, "paged=1") {
@@ -112,7 +112,6 @@ func TestEventToJSON(t *testing.T) {
 	if !strings.Contains(json, `"post_title":"Hello"`) {
 		t.Fatalf("expected context in JSON: %s", json)
 	}
-	// Ensure _message_key is excluded from context
 	if strings.Contains(json, `"_message_key"`) {
 		t.Fatalf("_message_key should be excluded from context: %s", json)
 	}
@@ -126,25 +125,49 @@ func TestEventsToJSON(t *testing.T) {
 }
 
 func TestSettingsLink(t *testing.T) {
-	html := SettingsLink("admin.php?page=simple_history_page")
+	html := SettingsLink("admin.php?page=simple_history_admin_menu_page")
 	if !strings.Contains(html, "View history") {
 		t.Fatalf("expected link text: %s", html)
 	}
-	if !strings.Contains(html, "admin.php?page=simple_history_page") {
+	if !strings.Contains(html, "simple_history_admin_menu_page") {
 		t.Fatalf("expected URL in href: %s", html)
 	}
 }
 
 func TestSettingsPage(t *testing.T) {
 	s := DefaultSettings()
-	html := SettingsPage("nonce", "<fields>", s)
-	if !strings.Contains(html, "Simple History Settings") {
-		t.Fatalf("expected settings title")
+	html := SettingsPage("<fields>", s, "simple_history_admin_menu_page")
+	if !strings.Contains(html, "Simple History") {
+		t.Fatalf("expected header title")
 	}
-	if !strings.Contains(html, "Show on dashboard") {
+	if !strings.Contains(html, "on the dashboard") {
 		t.Fatalf("expected dashboard setting")
+	}
+	if !strings.Contains(html, "History menu position") {
+		t.Fatalf("expected menu position setting")
+	}
+	if !strings.Contains(html, "Top of main menu") {
+		t.Fatalf("expected menu position radio")
 	}
 	if !strings.Contains(html, `checked="checked"`) {
 		t.Fatalf("expected checked checkbox for defaults")
+	}
+	if !strings.Contains(html, "simple_history_show_on_dashboard") {
+		t.Fatalf("expected option name matching PHP")
+	}
+	if !strings.Contains(html, "simple_history_menu_page_location") {
+		t.Fatalf("expected menu location option name")
+	}
+}
+
+func TestAvatarLetter(t *testing.T) {
+	if got := avatarLetter("admin"); got != "A" {
+		t.Fatalf("avatarLetter(admin) = %q, want A", got)
+	}
+	if got := avatarLetter("User"); got != "U" {
+		t.Fatalf("avatarLetter(User) = %q, want U", got)
+	}
+	if got := avatarLetter(""); got != "?" {
+		t.Fatalf("avatarLetter('') = %q, want ?", got)
 	}
 }

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // HyScribe Simple History: Simple History 5.39.1's audit logging, its admin
-// page, dashboard widget, admin bar node, REST API, settings page, and
-// database purge cron. The plugin's own logic is in package sh; this file
-// wires it to the host.
+// page, dashboard widget, REST API, settings page, and database purge cron.
+// The plugin's own logic is in package sh; this file wires it to the host.
 package main
 
 import (
@@ -11,33 +10,60 @@ import (
 	"hyscribe-simple-history/sh"
 )
 
-// Option names, matching the original plugin.
+// Option names, matching the original plugin exactly for migration.
 const (
-	optShowOnDashboard = "simple_history_show_on_dashboard"
-	optShowAsPage      = "simple_history_show_as_page"
-	optShowInAdminBar  = "simple_history_show_in_admin_bar"
-	optPagerSize       = "simple_history_pager_size"
-	optPagerSizeDash   = "simple_history_pager_size_dashboard"
-	optEnableRSS       = "simple_history_enable_rss_feed"
-	optRSSSecret       = "simple_history_rss_secret"
-	optRetentionDays   = "simple_history_retention_days"
-	optDBVersion       = "simple_history_db_version"
-	optInstallDate     = "simple_history_install_date_gmt"
-	optTotalEvents     = "simple_history_total_logged_events_count"
+	optShowOnDashboard  = "simple_history_show_on_dashboard"
+	optShowAsPage       = "simple_history_show_as_page"
+	optShowInAdminBar   = "simple_history_show_in_admin_bar"
+	optMenuPageLocation = "simple_history_menu_page_location"
+	optPagerSize        = "simple_history_pager_size"
+	optPagerSizeDash    = "simple_history_pager_size_dashboard"
+	optEnableRSS        = "simple_history_enable_rss_feed"
+	optRSSSecret        = "simple_history_rss_secret"
+	optRetentionDays    = "simple_history_retention_days"
+	optDBVersion        = "simple_history_db_version"
+	optInstallDate      = "simple_history_install_date_gmt"
+	optTotalEvents      = "simple_history_total_logged_events_count"
+	optDetectiveMode    = "simple_history_detective_mode_enabled"
+	optExperimental     = "simple_history_experimental_features_enabled"
+	optReactions        = "simple_history_reactions_enabled"
+	optWelcomeSeen      = "simple_history_welcome_message_seen"
+
+	// Menu slugs matching the PHP plugin exactly.
+	menuPageSlug     = "simple_history_admin_menu_page"
+	settingsPageSlug = "simple_history_settings_page"
 
 	settingsGroup    = "simple_history_settings_group"
-	pageSlug         = "simple_history_page"
-	settingsSlug     = "simple_history_settings_page"
 	cronPurgeHook    = "simple_history/maybe_purge_db"
 	restNamespace    = "simple-history/v1"
 	clearNonceAction = "simple_history_clear_log"
 
 	dbVersion = "10"
 
-	// Table names (without prefix).
+	// Table names (without prefix), matching original.
 	tableEvents   = "simple_history"
 	tableContexts = "simple_history_contexts"
 )
+
+// All option names the plugin uses (for uninstall cleanup).
+var allOptions = []string{
+	optShowOnDashboard, optShowAsPage, optShowInAdminBar, optMenuPageLocation,
+	optPagerSize, optPagerSizeDash, optEnableRSS, optRSSSecret,
+	optRetentionDays, optDBVersion, optInstallDate, optTotalEvents,
+	optDetectiveMode, optExperimental, optReactions, optWelcomeSeen,
+	"simple_history_auto_backfill_pending",
+	"simple_history_auto_backfill_status",
+	"simple_history_manual_backfill_status",
+	"simple_history_core_files_integrity_results",
+	"simple_history_email_report_enabled",
+	"simple_history_email_report_recipients",
+	"simple_history_email_report_include_admin",
+	"simple_history_mail_failures",
+	"simple_history_mail_failure_window",
+	"simple_history_channel_file",
+	"sh_core_failed_login_count",
+	"sh_core_failed_login_total_suppressed",
+}
 
 // Callback numbers, the same in every instance.
 const (
@@ -108,63 +134,66 @@ func init() {
 }
 
 func register() error {
+	// The load-action hook names depend on the page hook suffix WordPress
+	// generates: "toplevel_page_<slug>" for a top-level menu, and
+	// "<parent-slug>_page_<slug>" for a submenu.
+	loadEventLog := "load-toplevel_page_" + menuPageSlug
+	loadSettings := "load-simple-history_page_" + settingsPageSlug
+
 	steps := []func() error{
-		// Admin pages
+		// Admin pages: top-level "Simple History" with Event Log as first submenu
 		func() error {
 			return hs.AddMenuPage("", "Simple History", "Simple History", "manage_options",
-				pageSlug, cbLogPage, "dashicons-backup")
+				menuPageSlug, cbLogPage, "dashicons-backup")
 		},
+		// Submenu: Settings
 		func() error {
-			return hs.AddMenuPage(pageSlug, "Settings", "Settings", "manage_options",
-				settingsSlug, cbSettingsPage, "")
+			return hs.AddMenuPage(menuPageSlug, "Settings", "Settings", "manage_options",
+				settingsPageSlug, cbSettingsPage, "")
 		},
-		func() error { return hs.AddAction("load-toplevel_page_"+pageSlug, cbLoadLogPage, 10, 0) },
-		func() error {
-			return hs.AddAction("load-simple-history_page_"+settingsSlug, cbLoadSettingsPage, 10, 0)
-		},
+		func() error { return hs.AddAction(loadEventLog, cbLoadLogPage, 10, 0) },
+		func() error { return hs.AddAction(loadSettings, cbLoadSettingsPage, 10, 0) },
 
-		// Settings
+		// Settings registration
 		func() error { return hs.RegisterSetting(settingsGroup, optShowOnDashboard, cbSanitize) },
-		func() error { return hs.RegisterSetting(settingsGroup, optShowAsPage, cbSanitize) },
 		func() error { return hs.RegisterSetting(settingsGroup, optShowInAdminBar, cbSanitize) },
+		func() error { return hs.RegisterSetting(settingsGroup, optMenuPageLocation, cbSanitize) },
 		func() error { return hs.RegisterSetting(settingsGroup, optPagerSize, cbSanitize) },
 		func() error { return hs.RegisterSetting(settingsGroup, optPagerSizeDash, cbSanitize) },
-		func() error { return hs.RegisterSetting(settingsGroup, optRetentionDays, cbSanitize) },
-		func() error { return hs.RegisterSetting(settingsGroup, optEnableRSS, cbSanitize) },
 
 		// Plugin action links
 		func() error {
 			return hs.AddFilter("plugin_action_links_simple-history/index.php", cbSettingsLink, 10, 1)
 		},
 
-		// Post logger hooks
+		// Post logger
 		func() error { return hs.AddAction("transition_post_status", cbTransitionPostStatus, 10, 3) },
 		func() error { return hs.AddAction("delete_post", cbDeletePost, 10, 1) },
 
-		// User logger hooks
+		// User logger
 		func() error { return hs.AddAction("wp_login", cbUserLogin, 10, 2) },
 		func() error { return hs.AddAction("wp_logout", cbUserLogout, 10, 1) },
 		func() error { return hs.AddAction("wp_login_failed", cbLoginFailed, 10, 1) },
 
-		// Plugin logger hooks
+		// Plugin logger
 		func() error { return hs.AddAction("activated_plugin", cbActivatedPlugin, 10, 1) },
 		func() error { return hs.AddAction("deactivated_plugin", cbDeactivatedPlugin, 10, 1) },
 
-		// Options logger hook
+		// Options logger
 		func() error { return hs.AddAction("updated_option", cbUpdatedOption, 10, 3) },
 
-		// Comment logger hooks
+		// Comment logger
 		func() error {
 			return hs.AddAction("transition_comment_status", cbTransitionCommentStatus, 10, 3)
 		},
 		func() error { return hs.AddAction("delete_comment", cbDeleteComment, 10, 1) },
 
-		// Term logger hooks
+		// Term logger
 		func() error { return hs.AddAction("created_term", cbCreatedTerm, 10, 3) },
 		func() error { return hs.AddAction("delete_term", cbDeletedTerm, 10, 4) },
 		func() error { return hs.AddAction("edited_term", cbEditedTerm, 10, 3) },
 
-		// Media logger hooks
+		// Media logger
 		func() error { return hs.AddAction("add_attachment", cbAddAttachment, 10, 1) },
 		func() error { return hs.AddAction("delete_attachment", cbDeleteAttachment, 10, 1) },
 
@@ -215,12 +244,7 @@ func uninstall() error {
 	_ = hs.DropTable(contextsTable)
 	_ = hs.DropTable(eventsTable)
 
-	// Remove all options
-	for _, name := range []string{
-		optShowOnDashboard, optShowAsPage, optShowInAdminBar,
-		optPagerSize, optPagerSizeDash, optEnableRSS, optRSSSecret,
-		optRetentionDays, optDBVersion, optInstallDate, optTotalEvents,
-	} {
+	for _, name := range allOptions {
 		_ = hs.DeleteOption(name)
 	}
 	hs.Unschedule(cronPurgeHook)
@@ -241,23 +265,27 @@ func createTables() error {
 
 	_ = hs.UpdateOption(optDBVersion, hs.Text(dbVersion))
 
-	// Set install date if not set
 	if _, ok, _ := hs.GetOption(optInstallDate); !ok {
 		_ = hs.AddOption(optInstallDate, hs.Text(hs.CurrentTimeMySQL()))
 	}
 
-	// Set defaults
-	defaults := map[string]string{
-		optShowOnDashboard: "1",
-		optShowAsPage:      "1",
-		optShowInAdminBar:  "1",
-		optPagerSize:       "20",
-		optPagerSizeDash:   "5",
-		optRetentionDays:   "60",
-		optEnableRSS:       "0",
+	// Defaults matching PHP plugin
+	defaults := [][2]string{
+		{optShowOnDashboard, "1"},
+		{optShowAsPage, "1"},
+		{optShowInAdminBar, "1"},
+		{optMenuPageLocation, "top"},
+		{optPagerSize, "20"},
+		{optPagerSizeDash, "5"},
+		{optRetentionDays, "60"},
+		{optEnableRSS, "0"},
+		{optDetectiveMode, "0"},
+		{optExperimental, "0"},
+		{optReactions, "1"},
+		{optWelcomeSeen, "seen"},
 	}
-	for name, val := range defaults {
-		_ = hs.AddOption(name, hs.Text(val))
+	for _, d := range defaults {
+		_ = hs.AddOption(d[0], hs.Text(d[1]))
 	}
 
 	return nil
@@ -306,8 +334,7 @@ func intStr64(n int64) string {
 }
 
 func floatStr(f float64) string {
-	n := int64(f)
-	return intStr64(n)
+	return intStr64(int64(f))
 }
 
 func atoi(s string) int {
@@ -326,28 +353,20 @@ func logEvent(logger, level, message string, contexts []sh.Context) {
 	eventsTable := hs.Table(tableEvents)
 	contextsTable := hs.Table(tableContexts)
 	now := hs.CurrentTimeMySQL()
-
-	// Build a unique occasionsID from the logger+message combo
 	occasionsID := logger + ":" + message
 
-	// Add user context
 	userID := hs.CurrentUser()
 	if userID > 0 {
 		contexts = append(contexts, sh.Context{Key: "_user_id", Value: intStr64(userID)})
 	}
 
-	// Add IP address if available
 	ip := hs.Server("REMOTE_ADDR")
 	if ip != "" {
-		// Mask last octet for privacy (as the original does)
-		masked := maskIP(ip)
-		contexts = append(contexts, sh.Context{Key: "_server_remote_addr", Value: masked})
+		contexts = append(contexts, sh.Context{Key: "_server_remote_addr", Value: maskIP(ip)})
 	}
 
-	// Add message key to contexts
 	contexts = append(contexts, sh.Context{Key: "_message_key", Value: message})
 
-	// Insert event
 	rows, insertID, err := hs.Query(sh.InsertEventSQL(eventsTable),
 		hs.Text(now), hs.Text(logger), hs.Text(level),
 		hs.Text(message), hs.Text(occasionsID), hs.Text(sh.InitiatorUser))
@@ -356,7 +375,6 @@ func logEvent(logger, level, message string, contexts []sh.Context) {
 		return
 	}
 
-	// Insert contexts
 	for _, ctx := range contexts {
 		_, _, _ = hs.Query(sh.InsertContextSQL(contextsTable),
 			hs.Int(int64(insertID)), hs.Text(ctx.Key), hs.Text(ctx.Value))
@@ -364,7 +382,6 @@ func logEvent(logger, level, message string, contexts []sh.Context) {
 }
 
 func maskIP(ip string) string {
-	// Remove the last segment for privacy (IPv4: last octet, IPv6: simplified)
 	for i := len(ip) - 1; i >= 0; i-- {
 		if ip[i] == '.' {
 			return ip[:i] + ".0"
@@ -388,14 +405,12 @@ func queryEvents(q sh.LogQuery) sh.LogResult {
 		q.Page = 1
 	}
 
-	// Count total
 	countRows, _, _ := hs.QueryNoArgs(sh.CountEventsSQL(eventsTable))
 	total := 0
 	if len(countRows) > 0 {
 		total = atoi(countRows[0]["cnt"])
 	}
 
-	// Fetch events (simplified: no filters for now, just pagination)
 	sqlStr, _ := sh.SelectEventsSQL(eventsTable, q)
 	rows, _, _ := hs.QueryNoArgs(sqlStr)
 
@@ -414,7 +429,6 @@ func queryEvents(q sh.LogQuery) sh.LogResult {
 			Occasions: 1,
 		}
 
-		// Fetch contexts for this event
 		ctxRows, _, _ := hs.Query(sh.SelectContextsSQL(contextsTable), hs.Int(int64(atoi(entry.ID))))
 		for _, cr := range ctxRows {
 			entry.Contexts = append(entry.Contexts, sh.Context{Key: cr["context_key"], Value: cr["value"]})
@@ -423,14 +437,6 @@ func queryEvents(q sh.LogQuery) sh.LogResult {
 			}
 			if cr["context_key"] == "_server_remote_addr" {
 				entry.IPAddress = cr["value"]
-			}
-		}
-
-		// Look up user info from context
-		if entry.UserID != "" {
-			login, _ := hs.Get("get_user_by_field", hs.Text("id"), hs.Text(entry.UserID))
-			if login.F0 == hs.KindJSON || login.F0 == hs.KindText {
-				entry.UserLogin = fromHost(login)
 			}
 		}
 
@@ -453,18 +459,14 @@ func queryEvents(q sh.LogQuery) sh.LogResult {
 // Page callbacks
 
 func loadLogPage(args []hs.Value) (hs.Value, error) {
-	// Handle clear log action
 	raw := hs.PostJSON()
 	if raw == "" || raw == "{}" {
 		return hs.Null(), nil
 	}
-
-	// Check for clear action
 	action := extractJSONField(raw, "action")
 	if action != "simple_history_clear_log" {
 		return hs.Null(), nil
 	}
-
 	nonce := extractJSONField(raw, "_wpnonce")
 	if !hs.VerifyNonce(nonce, clearNonceAction) {
 		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
@@ -473,14 +475,11 @@ func loadLogPage(args []hs.Value) (hs.Value, error) {
 		return hs.Null(), nil
 	}
 
-	// Clear the log
 	eventsTable := hs.Table(tableEvents)
 	contextsTable := hs.Table(tableContexts)
 	stmts := sh.ClearSQL(eventsTable, contextsTable)
 	_, _, _ = hs.QueryNoArgs(stmts[0])
 	_, _, _ = hs.QueryNoArgs(stmts[1])
-
-	// Log the clear
 	logEvent(sh.LoggerSelf, sh.LevelInfo, "cleared_log", nil)
 
 	return hs.Null(), nil
@@ -495,7 +494,6 @@ func logPage([]hs.Value) (hs.Value, error) {
 	}
 
 	page := 1
-	// Read page from GET parameters via REQUEST_URI
 	uri := hs.Server("REQUEST_URI")
 	if p := extractQueryParam(uri, "paged"); p != "" {
 		if n := atoi(p); n > 0 {
@@ -503,9 +501,18 @@ func logPage([]hs.Value) (hs.Value, error) {
 		}
 	}
 
+	retDays := 60
+	if v, ok, _ := hs.GetOption(optRetentionDays); ok {
+		if n := atoi(fromHost(v)); n > 0 {
+			retDays = n
+		}
+	}
+
 	result := queryEvents(sh.LogQuery{Page: page, PerPage: perPage})
 	clearNonce := hs.CreateNonce(clearNonceAction)
-	html := sh.LogPage(result.Entries, result.Total, result.Page, perPage, clearNonce)
+	settingsURL, _ := hs.Get("admin_url", hs.Text("admin.php?page="+settingsPageSlug))
+	html := sh.LogPage(result.Entries, result.Total, result.Page, perPage, clearNonce,
+		fromHost(settingsURL), retDays, menuPageSlug)
 	return hs.Text(html), nil
 }
 
@@ -515,9 +522,8 @@ func loadSettingsPage([]hs.Value) (hs.Value, error) {
 
 func settingsPage([]hs.Value) (hs.Value, error) {
 	s := loadSettings()
-	nonce := hs.CreateNonce(settingsGroup + "-options")
 	settingsFields := hs.SettingsFields(settingsGroup)
-	html := sh.SettingsPage(nonce, settingsFields, s)
+	html := sh.SettingsPage(settingsFields, s, menuPageSlug)
 	return hs.Text(html), nil
 }
 
@@ -551,12 +557,11 @@ func settingsLink(args []hs.Value) (hs.Value, error) {
 	if len(args) > 0 {
 		raw = trimJSON(fromHost(args[0]))
 	}
-	adminURL, _ := hs.Get("admin_url", hs.Text("admin.php?page="+pageSlug))
+	adminURL, _ := hs.Get("admin_url", hs.Text("admin.php?page="+menuPageSlug))
 	link := sh.JSONString(sh.SettingsLink(fromHost(adminURL)))
 	if raw == "" || raw == "{}" || raw == "[]" {
 		return hs.JSON(`{"settings":` + link + `}`), nil
 	}
-	// Prepend (the original uses array_unshift)
 	if len(raw) > 1 && raw[len(raw)-1] == '}' {
 		return hs.JSON(`{"settings":` + link + `,` + raw[1:]), nil
 	}
@@ -566,7 +571,7 @@ func settingsLink(args []hs.Value) (hs.Value, error) {
 	return hs.JSON(`{"settings":` + link + `}`), nil
 }
 
-// Logger callbacks
+// Logger callbacks (unchanged from before)
 
 func transitionPostStatus(args []hs.Value) (hs.Value, error) {
 	if len(args) < 3 {
@@ -576,15 +581,7 @@ func transitionPostStatus(args []hs.Value) (hs.Value, error) {
 	oldStatus := fromHost(args[1])
 	postID := fromHost(args[2])
 
-	if newStatus == oldStatus {
-		return hs.Null(), nil
-	}
-
-	// Skip auto-drafts and revisions
-	if newStatus == "auto-draft" || oldStatus == "auto-draft" {
-		return hs.Null(), nil
-	}
-	if newStatus == "inherit" {
+	if newStatus == oldStatus || newStatus == "auto-draft" || oldStatus == "auto-draft" || newStatus == "inherit" {
 		return hs.Null(), nil
 	}
 
@@ -603,14 +600,13 @@ func transitionPostStatus(args []hs.Value) (hs.Value, error) {
 		msgKey = "post_updated"
 	}
 
-	contexts := []sh.Context{
+	logEvent(sh.LoggerPost, sh.LevelInfo, msgKey, []sh.Context{
 		{Key: "post_id", Value: postID},
 		{Key: "post_type", Value: postType},
 		{Key: "post_title", Value: postTitle},
 		{Key: "post_new_status", Value: newStatus},
 		{Key: "post_old_status", Value: oldStatus},
-	}
-	logEvent(sh.LoggerPost, sh.LevelInfo, msgKey, contexts)
+	})
 	return hs.Null(), nil
 }
 
@@ -621,17 +617,14 @@ func deletePost(args []hs.Value) (hs.Value, error) {
 	postID := fromHost(args[0])
 	postTitle := hostText("get_post_field", hs.Text("post_title"), hs.Int(int64(atoi(postID))))
 	postType := hostText("get_post_field", hs.Text("post_type"), hs.Int(int64(atoi(postID))))
-
 	if postType == "revision" || postType == "nav_menu_item" {
 		return hs.Null(), nil
 	}
-
-	contexts := []sh.Context{
+	logEvent(sh.LoggerPost, sh.LevelInfo, "post_deleted", []sh.Context{
 		{Key: "post_id", Value: postID},
 		{Key: "post_type", Value: postType},
 		{Key: "post_title", Value: postTitle},
-	}
-	logEvent(sh.LoggerPost, sh.LevelInfo, "post_deleted", contexts)
+	})
 	return hs.Null(), nil
 }
 
@@ -639,11 +632,9 @@ func userLogin(args []hs.Value) (hs.Value, error) {
 	if len(args) < 1 {
 		return hs.Null(), nil
 	}
-	userLogin := fromHost(args[0])
-	contexts := []sh.Context{
-		{Key: "user_login", Value: userLogin},
-	}
-	logEvent(sh.LoggerUser, sh.LevelInfo, "user_logged_in", contexts)
+	logEvent(sh.LoggerUser, sh.LevelInfo, "user_logged_in", []sh.Context{
+		{Key: "user_login", Value: fromHost(args[0])},
+	})
 	return hs.Null(), nil
 }
 
@@ -656,11 +647,9 @@ func loginFailed(args []hs.Value) (hs.Value, error) {
 	if len(args) < 1 {
 		return hs.Null(), nil
 	}
-	username := fromHost(args[0])
-	contexts := []sh.Context{
-		{Key: "failed_login_username", Value: username},
-	}
-	logEvent(sh.LoggerUser, sh.LevelWarning, "user_unknown_login_failed", contexts)
+	logEvent(sh.LoggerUser, sh.LevelWarning, "user_unknown_login_failed", []sh.Context{
+		{Key: "failed_login_username", Value: fromHost(args[0])},
+	})
 	return hs.Null(), nil
 }
 
@@ -668,12 +657,10 @@ func activatedPlugin(args []hs.Value) (hs.Value, error) {
 	if len(args) < 1 {
 		return hs.Null(), nil
 	}
-	pluginFile := fromHost(args[0])
-	contexts := []sh.Context{
-		{Key: "plugin_name", Value: pluginFile},
-		{Key: "plugin_slug", Value: pluginFile},
-	}
-	logEvent(sh.LoggerPlugin, sh.LevelInfo, "plugin_activated", contexts)
+	pf := fromHost(args[0])
+	logEvent(sh.LoggerPlugin, sh.LevelInfo, "plugin_activated", []sh.Context{
+		{Key: "plugin_name", Value: pf}, {Key: "plugin_slug", Value: pf},
+	})
 	return hs.Null(), nil
 }
 
@@ -681,12 +668,10 @@ func deactivatedPlugin(args []hs.Value) (hs.Value, error) {
 	if len(args) < 1 {
 		return hs.Null(), nil
 	}
-	pluginFile := fromHost(args[0])
-	contexts := []sh.Context{
-		{Key: "plugin_name", Value: pluginFile},
-		{Key: "plugin_slug", Value: pluginFile},
-	}
-	logEvent(sh.LoggerPlugin, sh.LevelInfo, "plugin_deactivated", contexts)
+	pf := fromHost(args[0])
+	logEvent(sh.LoggerPlugin, sh.LevelInfo, "plugin_deactivated", []sh.Context{
+		{Key: "plugin_name", Value: pf}, {Key: "plugin_slug", Value: pf},
+	})
 	return hs.Null(), nil
 }
 
@@ -694,17 +679,13 @@ func updatedOption(args []hs.Value) (hs.Value, error) {
 	if len(args) < 1 {
 		return hs.Null(), nil
 	}
-	optionName := fromHost(args[0])
-
-	// Skip our own options and transient options
-	if isOwnOption(optionName) || isTransientOption(optionName) {
+	name := fromHost(args[0])
+	if isOwnOption(name) || isTransientOption(name) {
 		return hs.Null(), nil
 	}
-
-	contexts := []sh.Context{
-		{Key: "option", Value: optionName},
-	}
-	logEvent(sh.LoggerOptions, sh.LevelInfo, "option_updated", contexts)
+	logEvent(sh.LoggerOptions, sh.LevelInfo, "option_updated", []sh.Context{
+		{Key: "option", Value: name},
+	})
 	return hs.Null(), nil
 }
 
@@ -715,15 +696,14 @@ func transitionCommentStatus(args []hs.Value) (hs.Value, error) {
 	newStatus := fromHost(args[0])
 	oldStatus := fromHost(args[1])
 	commentID := fromHost(args[2])
-
 	if newStatus == oldStatus {
 		return hs.Null(), nil
 	}
 
 	postTitle := ""
-	commentPostID := hostText("get_comment_field", hs.Text("comment_post_ID"), hs.Int(int64(atoi(commentID))))
-	if commentPostID != "" {
-		postTitle = hostText("get_post_field", hs.Text("post_title"), hs.Int(int64(atoi(commentPostID))))
+	cpid := hostText("get_comment_field", hs.Text("comment_post_ID"), hs.Int(int64(atoi(commentID))))
+	if cpid != "" {
+		postTitle = hostText("get_post_field", hs.Text("post_title"), hs.Int(int64(atoi(cpid))))
 	}
 
 	var msgKey string
@@ -740,13 +720,12 @@ func transitionCommentStatus(args []hs.Value) (hs.Value, error) {
 		msgKey = "comment_untrashed"
 	}
 
-	contexts := []sh.Context{
+	logEvent(sh.LoggerComment, sh.LevelInfo, msgKey, []sh.Context{
 		{Key: "comment_id", Value: commentID},
 		{Key: "comment_post_title", Value: postTitle},
 		{Key: "comment_new_status", Value: newStatus},
 		{Key: "comment_old_status", Value: oldStatus},
-	}
-	logEvent(sh.LoggerComment, sh.LevelInfo, msgKey, contexts)
+	})
 	return hs.Null(), nil
 }
 
@@ -754,11 +733,9 @@ func deleteComment(args []hs.Value) (hs.Value, error) {
 	if len(args) < 1 {
 		return hs.Null(), nil
 	}
-	commentID := fromHost(args[0])
-	contexts := []sh.Context{
-		{Key: "comment_id", Value: commentID},
-	}
-	logEvent(sh.LoggerComment, sh.LevelInfo, "comment_deleted", contexts)
+	logEvent(sh.LoggerComment, sh.LevelInfo, "comment_deleted", []sh.Context{
+		{Key: "comment_id", Value: fromHost(args[0])},
+	})
 	return hs.Null(), nil
 }
 
@@ -767,17 +744,11 @@ func createdTerm(args []hs.Value) (hs.Value, error) {
 		return hs.Null(), nil
 	}
 	termID := fromHost(args[0])
-	_ = fromHost(args[1]) // tt_id
 	taxonomy := fromHost(args[2])
-
 	termName := hostText("get_term_field", hs.Text("name"), hs.Int(int64(atoi(termID))))
-
-	contexts := []sh.Context{
-		{Key: "term_id", Value: termID},
-		{Key: "term_name", Value: termName},
-		{Key: "term_taxonomy", Value: taxonomy},
-	}
-	logEvent(sh.LoggerTerm, sh.LevelInfo, "created_term", contexts)
+	logEvent(sh.LoggerTerm, sh.LevelInfo, "created_term", []sh.Context{
+		{Key: "term_id", Value: termID}, {Key: "term_name", Value: termName}, {Key: "term_taxonomy", Value: taxonomy},
+	})
 	return hs.Null(), nil
 }
 
@@ -785,15 +756,9 @@ func deletedTerm(args []hs.Value) (hs.Value, error) {
 	if len(args) < 3 {
 		return hs.Null(), nil
 	}
-	termID := fromHost(args[0])
-	_ = fromHost(args[1]) // tt_id
-	taxonomy := fromHost(args[2])
-
-	contexts := []sh.Context{
-		{Key: "term_id", Value: termID},
-		{Key: "term_taxonomy", Value: taxonomy},
-	}
-	logEvent(sh.LoggerTerm, sh.LevelInfo, "deleted_term", contexts)
+	logEvent(sh.LoggerTerm, sh.LevelInfo, "deleted_term", []sh.Context{
+		{Key: "term_id", Value: fromHost(args[0])}, {Key: "term_taxonomy", Value: fromHost(args[2])},
+	})
 	return hs.Null(), nil
 }
 
@@ -802,17 +767,11 @@ func editedTerm(args []hs.Value) (hs.Value, error) {
 		return hs.Null(), nil
 	}
 	termID := fromHost(args[0])
-	_ = fromHost(args[1]) // tt_id
 	taxonomy := fromHost(args[2])
-
 	termName := hostText("get_term_field", hs.Text("name"), hs.Int(int64(atoi(termID))))
-
-	contexts := []sh.Context{
-		{Key: "term_id", Value: termID},
-		{Key: "term_name", Value: termName},
-		{Key: "term_taxonomy", Value: taxonomy},
-	}
-	logEvent(sh.LoggerTerm, sh.LevelInfo, "edited_term", contexts)
+	logEvent(sh.LoggerTerm, sh.LevelInfo, "edited_term", []sh.Context{
+		{Key: "term_id", Value: termID}, {Key: "term_name", Value: termName}, {Key: "term_taxonomy", Value: taxonomy},
+	})
 	return hs.Null(), nil
 }
 
@@ -820,14 +779,11 @@ func addAttachment(args []hs.Value) (hs.Value, error) {
 	if len(args) < 1 {
 		return hs.Null(), nil
 	}
-	postID := fromHost(args[0])
-	title := hostText("get_post_field", hs.Text("post_title"), hs.Int(int64(atoi(postID))))
-
-	contexts := []sh.Context{
-		{Key: "post_id", Value: postID},
-		{Key: "attachment_title", Value: title},
-	}
-	logEvent(sh.LoggerMedia, sh.LevelInfo, "attachment_created", contexts)
+	pid := fromHost(args[0])
+	logEvent(sh.LoggerMedia, sh.LevelInfo, "attachment_created", []sh.Context{
+		{Key: "post_id", Value: pid},
+		{Key: "attachment_title", Value: hostText("get_post_field", hs.Text("post_title"), hs.Int(int64(atoi(pid))))},
+	})
 	return hs.Null(), nil
 }
 
@@ -835,14 +791,11 @@ func deleteAttachment(args []hs.Value) (hs.Value, error) {
 	if len(args) < 1 {
 		return hs.Null(), nil
 	}
-	postID := fromHost(args[0])
-	title := hostText("get_post_field", hs.Text("post_title"), hs.Int(int64(atoi(postID))))
-
-	contexts := []sh.Context{
-		{Key: "post_id", Value: postID},
-		{Key: "attachment_title", Value: title},
-	}
-	logEvent(sh.LoggerMedia, sh.LevelInfo, "attachment_deleted", contexts)
+	pid := fromHost(args[0])
+	logEvent(sh.LoggerMedia, sh.LevelInfo, "attachment_deleted", []sh.Context{
+		{Key: "post_id", Value: pid},
+		{Key: "attachment_title", Value: hostText("get_post_field", hs.Text("post_title"), hs.Int(int64(atoi(pid))))},
+	})
 	return hs.Null(), nil
 }
 
@@ -853,11 +806,9 @@ func purgeCron([]hs.Value) (hs.Value, error) {
 			days = n
 		}
 	}
-
 	eventsTable := hs.Table(tableEvents)
 	contextsTable := hs.Table(tableContexts)
 	_, _, _ = hs.Query(sh.PurgeSQL(eventsTable, contextsTable), hs.Int(int64(days)))
-
 	return hs.Null(), nil
 }
 
@@ -872,7 +823,6 @@ func restGetEventsPerm([]hs.Value) (hs.Value, error) {
 
 func restGetEvents(args []hs.Value) (hs.Value, error) {
 	q := sh.LogQuery{Page: 1, PerPage: 20}
-
 	if len(args) > 0 {
 		params := fromHost(args[0])
 		if p := extractJSONField(params, "page"); p != "" {
@@ -889,7 +839,6 @@ func restGetEvents(args []hs.Value) (hs.Value, error) {
 			q.Search = s
 		}
 	}
-
 	result := queryEvents(q)
 	json := sh.EventsToJSON(result.Entries, result.Total, result.TotalPages, result.Page)
 	return hs.Response(200, json), nil
@@ -902,11 +851,11 @@ func loadSettings() sh.Settings {
 	if v, ok, _ := hs.GetOption(optShowOnDashboard); ok {
 		s.ShowOnDashboard = fromHost(v) == "1"
 	}
-	if v, ok, _ := hs.GetOption(optShowAsPage); ok {
-		s.ShowAsPage = fromHost(v) == "1"
-	}
 	if v, ok, _ := hs.GetOption(optShowInAdminBar); ok {
 		s.ShowInAdminBar = fromHost(v) == "1"
+	}
+	if v, ok, _ := hs.GetOption(optMenuPageLocation); ok {
+		s.MenuPageLocation = fromHost(v)
 	}
 	if v, ok, _ := hs.GetOption(optPagerSize); ok {
 		if n := atoi(fromHost(v)); n > 0 {
@@ -923,9 +872,6 @@ func loadSettings() sh.Settings {
 			s.RetentionDays = n
 		}
 	}
-	if v, ok, _ := hs.GetOption(optEnableRSS); ok {
-		s.EnableRSSFeed = fromHost(v) == "1"
-	}
 	return s
 }
 
@@ -938,11 +884,10 @@ func hostText(name string, args ...hs.Value) string {
 }
 
 func isOwnOption(name string) bool {
-	switch name {
-	case optShowOnDashboard, optShowAsPage, optShowInAdminBar,
-		optPagerSize, optPagerSizeDash, optEnableRSS, optRSSSecret,
-		optRetentionDays, optDBVersion, optInstallDate, optTotalEvents:
-		return true
+	for _, o := range allOptions {
+		if name == o {
+			return true
+		}
 	}
 	return false
 }
@@ -967,8 +912,6 @@ func trimJSON(s string) string {
 	return s
 }
 
-// extractJSONField extracts a string value from a simple JSON object.
-// This is a minimal parser; it does not handle nested objects or arrays.
 func extractJSONField(json, field string) string {
 	key := `"` + field + `"`
 	idx := 0
@@ -978,7 +921,6 @@ func extractJSONField(json, field string) string {
 			return ""
 		}
 		idx += pos + len(key)
-		// Skip whitespace and colon
 		for idx < len(json) && (json[idx] == ' ' || json[idx] == ':' || json[idx] == '\t') {
 			idx++
 		}
@@ -986,7 +928,6 @@ func extractJSONField(json, field string) string {
 			return ""
 		}
 		if json[idx] == '"' {
-			// String value
 			end := idx + 1
 			for end < len(json) && json[end] != '"' {
 				if json[end] == '\\' {
@@ -996,7 +937,6 @@ func extractJSONField(json, field string) string {
 			}
 			return json[idx+1 : end]
 		}
-		// Number value
 		start := idx
 		for idx < len(json) && json[idx] != ',' && json[idx] != '}' && json[idx] != ' ' {
 			idx++

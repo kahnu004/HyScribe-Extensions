@@ -24,14 +24,26 @@ options = [
     "simple_history_show_on_dashboard",
     "simple_history_show_as_page",
     "simple_history_show_in_admin_bar",
+    "simple_history_menu_page_location",
     "simple_history_retention_days",
     "simple_history_install_date_gmt",
     "simple_history_total_logged_events_count",
+    "simple_history_detective_mode_enabled",
+    "simple_history_experimental_features_enabled",
+    "simple_history_reactions_enabled",
+    "simple_history_welcome_message_seen",
+    "simple_history_auto_backfill_*",
+    "simple_history_manual_backfill_*",
+    "simple_history_core_files_*",
+    "simple_history_email_report_*",
+    "simple_history_mail_failure*",
+    "simple_history_channel_file",
+    "sh_core_failed_login_*",
 ]
 
 [hooks]
 actions = [
-    "load-toplevel_page_simple_history_page",
+    "load-toplevel_page_simple_history_admin_menu_page",
     "load-simple-history_page_simple_history_settings_page",
     "transition_post_status",
     "delete_post",
